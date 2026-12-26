@@ -1,0 +1,535 @@
+<roblox version="4">
+<External>null</External><External>nil</External>
+<Item class="Workspace" referent="World"><Properties><string name="Name">Workspace</string></Properties></Item>
+<Item class="ReplicatedStorage" referent="Shared"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class='ModuleScript' referent='Canvas'><Properties><string name='Name'>Canvas</string><ProtectedString name='Source'>-- A fixed presentation camera and a responsive row of controls.
+local Canvas = {}
+local V, C, rgb = Vector3.new, CFrame.new, Color3.fromRGB
+function Canvas.part(parent, name, cf, size, color, shape, neon)
+    local p = Instance.new(&quot;Part&quot;)
+    p.Name = name
+    p.Anchored = true
+    p.CanCollide, p.CanTouch, p.CanQuery = false, false, false
+    p.CastShadow = false
+    p.Size, p.Color, p.CFrame = size, color, cf
+    p.Shape = shape or Enum.PartType.Block
+    p.Material = neon and Enum.Material.Neon or Enum.Material.SmoothPlastic
+    p.Parent = parent
+    return p
+end
+function Canvas.new(name, accent)
+    local lighting = game:GetService(&quot;Lighting&quot;)
+    lighting.ClockTime, lighting.Brightness = 10, 1.7
+    lighting.Ambient, lighting.OutdoorAmbient = rgb(137,136,167), rgb(159,164,189)
+    local world = Instance.new(&quot;Folder&quot;)
+    world.Name, world.Parent = name, workspace
+    local gui = Instance.new(&quot;ScreenGui&quot;)
+    gui.Name, gui.ResetOnSpawn = name, false
+    gui.Parent = game:GetService(&quot;Players&quot;).LocalPlayer:WaitForChild(&quot;PlayerGui&quot;)
+    local function label(text, pos, size, fontSize, color, button)
+        local el = Instance.new(button and &quot;TextButton&quot; or &quot;TextLabel&quot;)
+        el.AnchorPoint = Vector2.new(.5,.5)
+        el.BackgroundTransparency = button and 0 or 1
+        el.BackgroundColor3 = rgb(36,48,78)
+        el.Position, el.Size = pos, size
+        el.Text, el.TextColor3 = text, color
+        el.Font = Enum.Font.GothamBold
+        el.TextScaled = true
+        local limit = Instance.new(&quot;UITextSizeConstraint&quot;)
+        limit.MinTextSize, limit.MaxTextSize, limit.Parent = 8, fontSize, el
+        el.Parent = gui
+        return el
+    end
+    local headline = label(&quot;&quot;, UDim2.fromScale(.5,.105), UDim2.fromScale(.87,.084), 33, rgb(248,251,255))
+    local caption = label(&quot;&quot;, UDim2.fromScale(.5,.18), UDim2.fromScale(.95,.041), 15, accent)
+    local function controls(list, callback)
+        local row = Instance.new(&quot;Frame&quot;)
+        row.AnchorPoint, row.Position = Vector2.new(.5,1), UDim2.fromScale(.5,.966)
+        row.Size, row.BackgroundTransparency = UDim2.fromScale(.95,.105), 1
+        local limit = Instance.new(&quot;UISizeConstraint&quot;)
+        limit.MaxSize, limit.Parent = Vector2.new(660,48), row
+        limit.MinSize = Vector2.new(0,36)
+        row.Name, row.Parent = &quot;Controls&quot;, gui
+        for i, text in ipairs(list) do
+            local el = label(text, UDim2.fromScale((i-.5)/#list,.5), UDim2.new(1/#list,-5,1,0), 15, rgb(241,249,255), true)
+            el.Name, el.Parent = text, row
+            Instance.new(&quot;UICorner&quot;,el).CornerRadius = UDim.new(0,10)
+            local padding = Instance.new(&quot;UIPadding&quot;,el)
+            padding.PaddingLeft, padding.PaddingRight = UDim.new(.07,0), UDim.new(.07,0)
+            if i == 1 then el.BackgroundColor3, el.TextColor3 = accent, rgb(16,28,49) end
+            el.Activated:Connect(function() callback(text) end)
+        end
+        local signal = Instance.new(&quot;BindableEvent&quot;)
+        signal.Name, signal.Parent = &quot;Control&quot;, gui
+        signal.Event:Connect(callback)
+    end
+    local function aim(width, height, center, slope)
+        local cam = workspace.CurrentCamera
+        local size = cam.ViewportSize
+        local d = math.max(height, width * size.Y / math.max(1,size.X)) / (2 * math.tan(math.rad(16)))
+        cam.CameraType, cam.FieldOfView = Enum.CameraType.Scriptable, 32
+        cam.CFrame = CFrame.lookAt(center + V(0,slope,1).Unit*d, center)
+        cam.Focus = C(center)
+    end
+    return world, gui, headline, caption, controls, aim
+end
+return Canvas
+</ProtectedString></Properties></Item> <Item class='ModuleScript' referent='Checks'><Properties><string name='Name'>Checks</string><ProtectedString name='Source'>-- Server command bar during Play. All timing samples use explicit timestamps.
+return function()
+    local Flight=require(script.Parent.Flight)
+    local scratch=Instance.new(&quot;Folder&quot;)
+    local bird,draw=require(script.Parent.Falcon)(scratch)
+    local effects=require(script.Parent.Effects)(scratch)
+    local n=#effects.root:GetDescendants()
+    local function step(move,t,enabled,still)
+        local pose=Flight.pose(move,t)
+        local base=draw(pose)
+        effects:draw(pose,base,enabled,still)
+        return pose
+    end
+    local function hidden()
+        for _,p in ipairs(effects.root:GetChildren()) do
+            assert(p.Transparency==1, p.Name..&quot; left visible&quot;)
+        end
+        assert(not effects.root.Exhaust.Trail.Enabled)
+    end
+    local runs=0
+    for _,move in ipairs(Flight.moves) do
+        for _,fps in ipairs({15,30,60,120}) do
+            effects:reset()
+            for j=0,math.floor(fps*Flight.duration) do
+                local f=step(move,j/fps,true,false)
+                if f.planted then
+                    for _,p in ipairs(bird:GetChildren()) do
+                        if p.Name==&quot;Talon&quot; then
+                            assert(math.abs(p.Position.Y-p.Size.Y/2-.53)&lt;.001,&quot;foot slipped&quot;)
+                        end
+                    end
+                end
+                if move==&quot;Feint&quot; and f.x&gt;3.25 then
+                    assert(f.y&gt;4.97,&quot;clearance&quot;)
+                end
+            end
+            assert(effects.bursts==(move==&quot;Strike&quot; and 1 or 0),&quot;wrong dust count&quot;)
+            assert(#effects.root:GetDescendants()==n,&quot;pool grew&quot;)
+            hidden()
+            runs+=1
+        end
+    end
+    effects:reset()
+    step(&quot;Strike&quot;,1.16,true,false)
+    assert(effects.root.Exhaust.Trail.Enabled)
+    step(&quot;Strike&quot;,1.22,true,false)
+    effects:reset(true)
+    step(&quot;Strike&quot;,1.23,false,false)
+    hidden()
+    step(&quot;Strike&quot;,1.24,true,false)
+    assert(effects.bursts==1,&quot;rearmed impact&quot;)
+    for _,move in ipairs(Flight.moves) do
+        for _,t in ipairs(Flight.marks) do
+            effects:reset()
+            step(move,t,true,true)
+            assert(effects.bursts==0,&quot;paused emission&quot;)
+            effects:reset()
+            hidden()
+        end
+    end
+    effects:destroy()
+    bird:Destroy()
+    assert(#scratch:GetDescendants()==0,&quot;residue&quot;)
+    scratch:Destroy()
+    return string.format(&quot;PASS | %d runs | %d pooled descendants | 21 pose resets | teardown clean&quot;,runs,n)
+end
+</ProtectedString></Properties></Item> <Item class='ModuleScript' referent='Effects'><Properties><string name='Name'>Effects</string><ProtectedString name='Source'>-- Fixed pools. No per-frame instance creation or delayed cleanup tasks.
+local part=require(script.Parent.Canvas).part
+local C,V,A,hex = CFrame.new,Vector3.new,CFrame.Angles,Color3.fromHex
+local pi, clamp, sin, cos = math.pi, math.clamp, math.sin, math.cos
+local function make(parent)
+    local bin=Instance.new(&quot;Folder&quot;,parent)
+    bin.Name=&quot;Effects&quot;
+    local cyan, blue, gold, ice = &quot;4AF4FF&quot;,&quot;487BFF&quot;,&quot;FF7A26&quot;,&quot;E4FFFF&quot;
+    local function piece(name,color)
+        local p=part(bin,name,C(),V(.1,.1,.1),hex(color),nil,true)
+        p.Transparency=1
+        return p
+    end
+    local function pool(n,name,colors)
+        local a={}
+        for j=1,n do a[j]=piece(name,colors[(j-1)%#colors+1]) end
+        return a
+    end
+    local arc=pool(40,&quot;Arc&quot;,{cyan,cyan,ice,cyan})
+    local sparks=pool(23,&quot;Splinter&quot;,{ice,gold,gold})
+    local motes=pool(13,&quot;Mote&quot;,{ice,cyan,blue})
+    local lines=pool(7,&quot;Velocity&quot;,{blue,cyan,ice})
+    for _,p in ipairs(lines) do Instance.new(&quot;SpecialMesh&quot;,p).MeshType=Enum.MeshType.Sphere end
+    for _,p in ipairs(sparks) do Instance.new(&quot;SpecialMesh&quot;,p).MeshType=Enum.MeshType.Sphere end
+    local core=piece(&quot;Core&quot;,ice)
+    Instance.new(&quot;SpecialMesh&quot;,core).MeshType=Enum.MeshType.Sphere
+    local socket=piece(&quot;Exhaust&quot;,blue)
+    local a,b=Instance.new(&quot;Attachment&quot;,socket),Instance.new(&quot;Attachment&quot;,socket)
+    a.Position,b.Position=V(0,.19,0),V(0,-.19,0)
+    local trail=Instance.new(&quot;Trail&quot;,socket)
+    trail.Attachment0,trail.Attachment1=a,b
+    trail.FaceCamera,trail.Enabled=true,false
+    trail.LightEmission,trail.Lifetime,trail.MinLength=1,.145,.025
+    trail.WidthScale=NumberSequence.new(1,0)
+    trail.Color=ColorSequence.new(hex(cyan),hex(blue))
+    trail.Transparency=NumberSequence.new(.15,1)
+    local hit=C(4.48,2.84,.55)
+    local port=piece(&quot;ImpactSocket&quot;,ice)
+    port.CFrame=hit
+    local dust=Instance.new(&quot;ParticleEmitter&quot;,Instance.new(&quot;Attachment&quot;,port))
+    dust.Enabled,dust.Rate=false,0
+    dust.Texture=&quot;rbxasset://textures/particles/sparkles_main.dds&quot;
+    dust.Color=ColorSequence.new(hex(&quot;FFFDDD&quot;),hex(gold))
+    dust.Size=NumberSequence.new(.25,0)
+    dust.LightEmission=1
+    dust.Speed,dust.Lifetime=NumberRange.new(5,12),NumberRange.new(.15,.36)
+    dust.SpreadAngle=Vector2.new(180,180)
+    dust.Drag=3
+    local self={root=bin,bursts=0}
+    local spent=false
+    function self:reset(keepHistory)
+        trail.Enabled=false
+        trail:Clear()
+        dust:Clear()
+        if not keepHistory then
+            spent=false
+            self.bursts=0
+        end
+        for _,obj in ipairs(bin:GetChildren()) do obj.Transparency=1 end
+    end
+    local function ring(cf,r,width,pct,rot,alpha,color)
+        for j,p in ipairs(arc) do
+            if j&lt;=math.floor(#arc*pct+.5) then
+                local theta=rot+2*pi*j/#arc
+                p.Size=V(2*math.tan(pi/#arc)*r+.008,width,.043)
+                p.CFrame=cf*A(0,0,theta)*C(0,r,0)
+                p.Color=hex(j%10==0 and ice or color)
+                p.Transparency=alpha
+            elseif pct&lt;1 then
+                local theta=rot+2*pi*j/#arc
+                p.Size=V(2*math.tan(pi/#arc)*r+.008,width*.75,.04)
+                p.CFrame=cf*A(0,0,theta)*C(0,r,0)
+                p.Color=hex(&quot;537292&quot;)
+                p.Transparency=.48
+            else p.Transparency=1 end
+        end
+    end
+    function self:draw(f,base,on,still)
+        local t=f.t
+        local charge=on and f.phase==&quot;Charge&quot;
+        local dash=on and f.phase==&quot;Dash&quot;
+        local impact=on and f.hit and t&lt;1.58
+        local land=on and f.landing and t&lt;2.2
+        socket.CFrame=base*C(-.73,0,0)
+        trail.Enabled=dash and not still
+        if not on or still then trail:Clear() dust:Clear() end
+        if f.hit and not spent then
+            spent=true
+            if impact and not still then
+                self.bursts+=1
+                dust:Emit(18)
+            end
+        end
+        local u=clamp((t-1.18)/.4,0,1)
+        local l=clamp((t-1.64)/.56,0,1)
+        if charge then
+            ring(C(f.x,f.y,-.82),2.37-.63*f.wind,.067,.07+.93*f.wind,-pi/2+.35,.15,cyan)
+        elseif impact then
+            ring(hit, .55+1.86*(1-(1-u)^3),.115-.083*u,1,u,u^.53,gold)
+        elseif land then
+            ring(C(4.03,.564,0)*A(pi/2,0,0),.57+2.18*(1-(1-l)^2),.14-.10*l,1,l,l,&quot;67FFB4&quot;)
+        else
+            for _,p in ipairs(arc) do p.Transparency=1 end
+        end
+        for j,p in ipairs(motes) do
+            if charge then
+                local angle=j*2.4+2.2*f.wind
+                local q=(j*.37+2*t)%1
+                p.CFrame=C(f.x,f.y,-.53)*A(0,0,angle)*C(0,3.04-q*1.91,0)*A(0,0,.36)
+                p.Size=V(.073,.13+q*.37,.063)
+                p.Transparency=1-.88*sin(q*pi)
+            else p.Transparency=1 end
+        end
+        for j,p in ipairs(lines) do
+            if dash then
+                local len=(f.x+5.51)*(.36+.58*((j*.361)%1))
+                local offset = (j-4)*.18
+                p.Size=V(math.max(.06,len),j==4 and .16 or (j%2==0 and .054 or .033),.055)
+                p.CFrame=C(f.x-1-len*.5,f.y+offset,-.13)*A(0,0,f.move==&quot;Feint&quot; and .14 or .028)
+                p.Transparency=.14+math.abs(j-4)*.094
+            else p.Transparency=1 end
+        end
+        core.Transparency=impact and math.min(1,u*3.45) or 1
+        core.CFrame=hit
+        core.Size=V(.58,.79,.54)*(1-.78*u)
+        for j,p in ipairs(sparks) do
+            if impact then
+                local q=clamp(u*(1+.48*(j%4)/3),0,1)
+                local theta=2*pi*j/#sparks+.21*sin(j*7)
+                local d=(1-(1-q)^3)*(1.26+1.22*((j*.71)%1))
+                p.Size=V((.04+.088*(j%3)/2)*(1-.7*q),.085+(1-q)*(.35+.84*(j%4)/3),.071)
+                p.CFrame=hit*C(0,-q*q*.46,0)*A(0,0,theta)*C(0,.34+d,-.45+.15*cos(j))
+                p.Transparency=q*q
+            else p.Transparency=1 end
+        end
+    end
+    function self:destroy()
+        self:reset()
+        bin:Destroy()
+    end
+    return self
+end
+return make
+</ProtectedString></Properties></Item> <Item class='ModuleScript' referent='Falcon'><Properties><string name='Name'>Falcon</string><ProtectedString name='Source'>-- A rigid-panel mechanical bird. Hinges are local CFrames so the poses
+-- can be inspected in any order without accumulating rotations.
+local part = require(script.Parent.Canvas).part
+local C,V,A,hex = CFrame.new, Vector3.new, CFrame.Angles, Color3.fromHex
+local function build(parent)
+    local bird = Instance.new(&quot;Model&quot;,parent)
+    bird.Name=&quot;Kestrel&quot;
+    local panels={}
+    local function piece(hinge,name,cf,size,color,shape,light)
+        local p=part(bird,name,cf,size,hex(color),nil,light)
+        if shape then Instance.new(&quot;SpecialMesh&quot;,p).MeshType = Enum.MeshType[shape] end
+        table.insert(panels,{p,hinge,cf})
+        return p
+    end
+    local pearl, shell, edge, ink, light, gold = &quot;ECF7FF&quot;,&quot;3E78B4&quot;,&quot;24456B&quot;,&quot;142044&quot;,&quot;63F9FF&quot;,&quot;FFBA45&quot;
+    piece(&quot;body&quot;,&quot;Keel&quot;,C(-.07,0,0),V(2.01,1.18,1.23),edge,&quot;Sphere&quot;)
+    piece(&quot;body&quot;,&quot;Armor&quot;,C(.06,.15,0),V(1.88,1.1,1.28),pearl,&quot;Sphere&quot;)
+    piece(&quot;body&quot;,&quot;Breastplate&quot;,C(.55,-.12,0)*A(0,0,.14),V(.99,1,1.1),shell,&quot;Sphere&quot;)
+    piece(&quot;head&quot;,&quot;Cowl&quot;,C(),V(1.27,1.17,1.24),pearl,&quot;Sphere&quot;)
+    piece(&quot;head&quot;,&quot;Visor&quot;,C(.309,-.025,0),V(.93,.78,1.23),ink,&quot;Sphere&quot;)
+    piece(&quot;head&quot;,&quot;Beak&quot;,C(.73,-.18,0)*A(0,0,-.21),V(.75,.33,.42),gold,&quot;Sphere&quot;)
+    piece(&quot;head&quot;,&quot;Tip&quot;,C(.984,-.293,0)*A(0,0,-.6),V(.31,.2,.21),gold,&quot;Sphere&quot;)
+    for j=-1,1 do
+        piece(&quot;tail&quot;,&quot;Rudder&quot;,C(-.61,0,.246*j)*A(0,.18*j,.09),V(1.56,.14,.34),j==0 and light or shell,&quot;Sphere&quot;,j==0)
+    end
+    for s=-1,1,2 do
+        local a,b=&quot;shoulder&quot;..s,&quot;tip&quot;..s
+        piece(&quot;head&quot;,&quot;Optic&quot;,C(.48,.032,.524*s)*A(0,-s*.46,.26),V(.315,.16,.107),light,&quot;Sphere&quot;,true)
+        piece(&quot;head&quot;,&quot;Fin&quot;,C(-.16,.339,.345*s)*A(0,0,-.295),V(1.1,.19,.23),edge,&quot;Sphere&quot;)
+        piece(&quot;body&quot;,&quot;Hub&quot;,C(-.08,.038,.632*s),V(.48,.48,.19),gold,&quot;Sphere&quot;)
+        piece(&quot;body&quot;,&quot;Bearing&quot;,C(-.08,.038,.717*s),V(.267,.267,.11),ink,&quot;Sphere&quot;)
+        piece(&quot;body&quot;,&quot;Power&quot;,C(-.08,.038,.774*s),V(.16,.16,.079),light,&quot;Sphere&quot;,true)
+        piece(a,&quot;Upper&quot;,C(-.24,0,.51*s)*A(0,-.21*s,0),V(1.22,.37,1.58),pearl,&quot;Sphere&quot;)
+        piece(a,&quot;Joint&quot;,C(-.53,.04,1.01*s),V(.74,.38,.65),gold,&quot;Sphere&quot;)
+        for j=1,4 do
+            local yaw=-s*(.48+.17*j)
+            local length=2.57-.31*j
+            local base=C(-.184*j,0,.1*s)*A(.08*s,yaw,0)
+            piece(b,&quot;Blade&quot;,base*C(0,-.04*j,s*length*.44),V(.39,.181,length),({light,pearl,shell,edge})[j],&quot;Sphere&quot;,j==1)
+        end
+        piece(&quot;foot&quot;..s,&quot;Shin&quot;,C(0,.31,0)*A(0,0,-.2),V(.17,.68,.18),ink,&quot;Sphere&quot;)
+        piece(&quot;foot&quot;..s,&quot;Talon&quot;,C(.098,.08,0),V(.53,.16,.227),gold,&quot;Sphere&quot;)
+    end
+    local function draw(f)
+        local base=C(f.x,f.y,0)*A(0,-.25,f.angle)
+        local pose={body=base,head=base*C(.606,.416,0)*A(0,-.12,-.77*f.angle),
+            tail=base*C(-.79,.14,0)*A(0,0,f.tail)}
+        for s=-1,1,2 do
+            local a,b=&quot;shoulder&quot;..s,&quot;tip&quot;..s
+            pose[a]=base*C(-.16,.15,.46*s)*A(-f.wings*s,-.73*f.fold*s,0)
+            pose[b]=pose[a]*C(-.25,0,1.05*s)*A(-s*(.16+f.wings*.21+.13*math.sin(f.t*10.5-.85)*(1-f.fold)), -s*.26*f.fold,0)
+            local lift = f.planted and .53 or f.y-.55-.42*f.toes
+            pose[&quot;foot&quot;..s]=C(f.x-.32+.36*f.toes,lift,s*.249)*A(0,-.25,(1-f.toes)*.88)
+        end
+        for _,panel in ipairs(panels) do
+            panel[1].CFrame=pose[panel[2]]*panel[3]
+        end
+        return base
+    end
+    return bird,draw
+end
+return build
+</ProtectedString></Properties></Item> <Item class='ModuleScript' referent='Flight'><Properties><string name='Name'>Flight</string><ProtectedString name='Source'>-- Pure time sampler. Positive X is forward and positive Y is up.
+local Flight = {}
+Flight.moves = {&quot;Strike&quot;,&quot;Feint&quot;,&quot;Perch&quot;}
+Flight.marks = {.16,.79,1.06,1.215,1.34,1.74,2.18}
+Flight.duration = 2.7
+Flight.launch, Flight.arrive = .91, 1.18
+local function span(t,a,b)
+    return math.clamp((t-a)/(b-a),0,1)
+end
+local function smooth(t,a,b)
+    local v = span(t,a,b)
+    return v*v*(3-2*v)
+end
+function Flight.pose(move,t)
+    local perch, miss = move==&quot;Perch&quot;, move==&quot;Feint&quot;
+    local wind = smooth(t,.33,.91)
+    local fly = span(t,.91,1.18)
+    local launch = smooth(t,.91,1.18)
+    local brake = smooth(t,1.18,1.61)
+    local recover = smooth(t,1.44,2.13)
+    local fold = smooth(t,.76,1.02)-smooth(t,1.15,1.4)
+    local recoil = math.sin(brake*math.pi)
+    local prep = wind*(1-launch)
+    local beat = math.sin(t*10.5)
+    local x = -4.6-.71*prep+(miss and 9.14 or 7.53)*launch
+    local y = 2.7+.093*beat*(1-wind)-.34*prep+.13*beat*recover
+    local angle = .03*beat+.22*prep-.12*math.sin(fly*math.pi)
+    local wings = .63*beat*(1-wind)+.94*prep+.86*recoil+.43*beat*recover
+    local toes, planted = 0,false
+    if perch then
+        local travel = smooth(t,.64,1.64)
+        local down = span(t,1.39,1.64)
+        x = -4.6-.36*prep+8.63*travel
+        y = 3.5+.08*beat*(1-wind)-1.78*smooth(t,.64,1.15)+.45*smooth(t,1.15,1.39)-.67*down^2
+        y -= .16*math.sin(span(t,1.64,1.89)*math.pi)
+        angle = -.25*math.sin(travel*math.pi*2)+.16*math.sin(down*math.pi)
+        wings = .62*beat*(1-wind)+1.02*smooth(t,1.09,1.45)-1.32*smooth(t,1.52,2.06)
+        fold = .61*math.sin(travel*math.pi)+.89*smooth(t,1.67,2.1)
+        toes,planted = smooth(t,1.18,1.59), t&gt;=1.64
+    elseif miss then
+        y += 2.84*smooth(t,.70,1.115)-.3*brake
+        angle += .26*math.sin(fly*math.pi)
+        x += 1.47*brake
+    else
+        x -= 1.42*brake+.6*recover
+        y += .58*recoil
+        angle += .49*recoil
+    end
+    local phase
+    if perch then
+        phase = if t&lt;.64 then &quot;Hover&quot; elseif t&lt;1.15 then &quot;Approach&quot; elseif t&lt;1.64 then &quot;Flare&quot; else &quot;Perched&quot;
+    else
+        phase = if t&lt;.33 then &quot;Hover&quot; elseif t&lt;.91 then &quot;Charge&quot; elseif t&lt;1.18 then &quot;Dash&quot;
+            elseif t&lt;1.44 then (miss and &quot;Clear&quot; or &quot;Contact&quot;) else &quot;Recover&quot;
+    end
+    return {
+        t=t, move=move, phase=phase, x=x, y=y, angle=angle, fold=fold,
+        wings=wings, toes=toes, planted=planted, wind=wind, fly=fly,
+        tail= -.19*math.sin((t-.055)*10.5)*(1-fold)+.35*prep-.3*recoil,
+        hit=not miss and not perch and t&gt;=1.18, landing=perch and t&gt;=1.64,
+    }
+end
+return Flight
+</ProtectedString></Properties></Item></Item>
+<Item class="ServerScriptService" referent="Server"><Properties><string name="Name">ServerScriptService</string></Properties><Item class='Script' referent='Stage'><Properties><string name='Name'>Stage</string><ProtectedString name='Source'>-- Dedicated display place only. No character or inventory is required.
+game:GetService(&quot;Players&quot;).CharacterAutoLoads = false
+</ProtectedString></Properties></Item></Item>
+<Item class="StarterPlayer" referent="Player"><Properties><string name="Name">StarterPlayer</string></Properties>
+<Item class="StarterPlayerScripts" referent="Client"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class='LocalScript' referent='Showcase'><Properties><string name='Name'>Showcase</string><ProtectedString name='Source'>local RS=game:GetService(&quot;ReplicatedStorage&quot;)
+local prefs=game:GetService(&quot;GuiService&quot;)
+local Canvas=require(RS:WaitForChild(&quot;Canvas&quot;))
+local Flight=require(RS:WaitForChild(&quot;Flight&quot;))
+local world,gui,title,sub,controls,aim=Canvas.new(&quot;MotionLab&quot;,Color3.fromHex(&quot;73F4FC&quot;))
+local part=Canvas.part
+local C,V,A,hex=CFrame.new,Vector3.new,CFrame.Angles,Color3.fromHex
+local function block(name,cf,size,color,light)
+    return part(world,name,cf,size,hex(color),nil,light)
+end
+local function pad(x,y,d,h,color,light)
+    return part(world,&quot;Pad&quot;,C(x,y,0)*A(0,0,math.pi/2),V(h,d,d),hex(color),Enum.PartType.Cylinder,light)
+end
+block(&quot;Sky&quot;,C(0,2,-34),V(250,190,1),&quot;101A36&quot;)
+block(&quot;Deck&quot;,C(0,-.2,0),V(250,.4,150),&quot;1C3050&quot;)
+for j=-12,12 do
+    local h=2.77+math.sin(j*43)*1.73
+    block(&quot;Tower&quot;,C(j*2.38,h/2,-17-math.cos(j*5)*4),V(2.22,h,2.2),&quot;1D2A49&quot;)
+    local depth=-15.86-math.cos(j*5)*4
+    if j%3==0 then
+        block(&quot;Beacon&quot;,C(j*2.38,h+.45,depth-.55),V(.044,.96,.05),&quot;384664&quot;)
+        block(&quot;Pin&quot;,C(j*2.38,h+.94,depth-.55),V(.086,.086,.086),&quot;E06759&quot;,true)
+    end
+    for k=1,3 do
+        local x=j*2.38+(k-2)*.49
+        local color=if (j+k)%5==0 then &quot;A78770&quot; else &quot;425F89&quot;
+        block(&quot;Window&quot;,C(x,h-.32,depth),V(.26,.082,.032),color,true).Transparency=.5
+    end
+    block(&quot;Grid&quot;,C(j*2,.002,0),V(.024,.01,33),&quot;35517C&quot;)
+    block(&quot;Runway&quot;,C(j*1.32,.02,2.7),V(.46,.025,.066),&quot;486F99&quot;,true).Transparency=.45
+end
+for j=1,37 do
+    block(&quot;Star&quot;,C(math.sin(j*73)*25,5+math.sin(j*47)*6,-29),V(.052,.052,.052),&quot;607CA3&quot;,true)
+end
+for j=-7,1 do block(&quot;Grid&quot;,C(0,.004,j*2),V(60,.01,.022),&quot;35517C&quot;) end
+local horizon=block(&quot;Horizon&quot;,C(0,.076,-6),V(60,.044,.06),&quot;34629A&quot;,true)
+local arrows={}
+for s=-1,1,2 do
+    for j=-1,1 do
+        table.insert(arrows,block(&quot;Heading&quot;,C(j*1.32,.02,s*.36)*A(0,s*.68,0),V(1.17,.03,.13),&quot;649BC8&quot;,true))
+    end
+end
+local beacon=pad(-4.6,.046,3.14,.082,&quot;49CADC&quot;,true)
+pad(-4.6,.1,2.97,.075,&quot;263858&quot;)
+pad(4.03,.23,3.46,.46,&quot;203455&quot;)
+pad(4.03,.41,3.49,.07,&quot;FFAF31&quot;,true)
+pad(4.03,.49,3.42,.08,&quot;42628A&quot;)
+local shadow=pad(-4.6,.165,1.76,.02,&quot;0A1123&quot;)
+local target=Instance.new(&quot;Model&quot;,world)
+target.Name=&quot;Prism&quot;
+for j=1,4 do
+    local cf=A(0,0,math.pi*.5*j+math.pi*.25)*C(0,.72,0)
+    part(target,&quot;Brace&quot;,cf,V(1.46,.15,.34),hex(&quot;DA6B4E&quot;),nil,false)
+    part(target,&quot;Shell&quot;,cf*C(0,.18,0),V(1.08,.15,.3),hex(&quot;643A73&quot;))
+end
+part(target,&quot;Gem&quot;,A(0,0,math.pi/4),V(.63,.63,.68),hex(&quot;FFB85C&quot;),nil,false)
+target.WorldPivot=C()
+local bird,draw=require(RS:WaitForChild(&quot;Falcon&quot;))(world)
+local fx=require(RS:WaitForChild(&quot;Effects&quot;))(world)
+local ix, t, mark, speed, on=1,0,0,1,true
+local reduced=prefs.ReducedMotionEnabled
+local function restart()
+    t,mark=0,0
+    if reduced then mark,t=1,Flight.marks[1] end
+    fx:reset()
+end
+local function handle(action)
+    if action==&quot;Move&quot; then ix=ix%3+1 restart()
+    elseif action==&quot;Replay&quot; then restart()
+    elseif action==&quot;Speed&quot; then
+        speed=speed==1 and .25 or 1
+        if not reduced then mark=0 end
+    elseif action==&quot;Pose&quot; then
+        mark=mark%#Flight.marks+1
+        t=Flight.marks[mark]
+        fx:reset()
+    elseif action==&quot;Effects&quot; then
+        on=not on
+        fx:reset(true)
+    end
+end
+controls({&quot;Replay&quot;,&quot;Move&quot;,&quot;Speed&quot;,&quot;Pose&quot;,&quot;Effects&quot;}, handle)
+prefs:GetPropertyChangedSignal(&quot;ReducedMotionEnabled&quot;):Connect(function()
+    reduced=prefs.ReducedMotionEnabled
+    restart()
+end)
+restart()
+local last
+game:GetService(&quot;RunService&quot;).PreRender:Connect(function(dt)
+    if mark==0 then
+        t+=dt*speed
+        if t&gt;=Flight.duration then restart() end
+    end
+    local f=Flight.pose(Flight.moves[ix],t)
+    local y=if f.move==&quot;Feint&quot; then 3.52 elseif f.move==&quot;Perch&quot; then 3.02 else 2.6
+    aim(18.8,gui.AbsoluteSize.Y&lt;415 and 14.2 or 11.9,V(0,y,0),.152)
+    horizon.Transparency=f.move==&quot;Perch&quot; and 1 or .69
+    beacon.Transparency=f.landing and .87 or .08
+    for _,v in ipairs(arrows) do v.Transparency=f.landing and .91 or .32 end
+    local base=draw(f)
+    local reaction=f.hit and math.sin(math.pi*math.clamp((t-1.18)/.44,0,1)) or 0
+    target:PivotTo(C(5.56+reaction*.72,2.84+reaction*.27,.5)*A(0,.12,reaction*.78))
+    local desired=if f.move==&quot;Perch&quot; then nil else world
+    if target.Parent~=desired then target.Parent=desired end
+    shadow.CFrame=C(f.x, math.abs(f.x-4.03)&lt;1.65 and .55 or .165,0)*A(0,0,math.pi*.5)
+    shadow.Transparency=math.clamp(.2+f.y*.115,0,1)
+    fx:draw(f,base,on,mark&gt;0)
+    gui:SetAttribute(&quot;Bursts&quot;,fx.bursts)
+    local state=string.format(&quot;%s    /    %s    /    %s&quot;,string.upper(f.phase),mark&gt;0 and (&quot;POSE &quot;..mark) or (speed==1 and &quot;1x&quot; or &quot;0.25x&quot;),on and &quot;FX ON&quot; or &quot;FX OFF&quot;)
+    if last~=state or gui:GetAttribute(&quot;Move&quot;)~=f.move then
+        title.Text, sub.Text, last=f.move,state,state
+        gui:SetAttribute(&quot;Phase&quot;,f.phase)
+        gui:SetAttribute(&quot;Move&quot;,f.move)
+        gui:SetAttribute(&quot;Mark&quot;,mark)
+        gui:SetAttribute(&quot;FX&quot;,on)
+        gui:SetAttribute(&quot;Speed&quot;,speed)
+    end
+end)
+</ProtectedString></Properties></Item></Item>
+</Item>
+</roblox>
