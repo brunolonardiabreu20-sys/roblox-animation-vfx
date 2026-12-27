@@ -4,3 +4,4 @@
 *.rbxlx text eol=lf
 *.rbxmx text eol=lf
 *.mp4 binary
+*.blend binary

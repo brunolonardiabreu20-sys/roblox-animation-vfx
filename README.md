@@ -1,4 +1,17 @@
-# Supernova · Roblox VFX
+# Supernova & Sable · Roblox animation and VFX
+
+| Start here | Open in Studio | Learn the workflow |
+| --- | --- | --- |
+| **Sable** · three connected sword attacks | [Sable.rbxlx](animation/Sable.rbxlx) | [Animation guide](animation/README.md) · [Editable Blender scene](animation/Sable.blend) |
+| **Supernova** · eight original spells | [Supernova.rbxlx](Supernova.rbxlx) | [VFX guide](docs/studio.md) · [13 video studies](docs/studies.md) |
+
+## Sable
+
+[![A three-strike sword combo in Studio](animation/media/combo.gif)](animation/README.md)
+
+Pause at each strike, switch off VFX to inspect the body mechanics or watch the full attack at quarter speed. [Learn how the combo was animated](animation/LESSONS.md) and [bring Blender edits back into Studio](animation/README.md#send-a-blender-edit-back-to-studio). Both demos contain brief bright flashes.
+
+## Supernova
 
 Eight original effects in one playable Studio place. Watch the sequence, pause a spell, then move the camera around it to see how the pieces fit together.
 
