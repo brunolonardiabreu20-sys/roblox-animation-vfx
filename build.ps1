@@ -17,14 +17,10 @@ foreach ($file in Get-ChildItem -LiteralPath (Join-Path $root src) -Filter '*.lu
     else { $modules += New-ScriptItem $file ModuleScript }
     $count++
 }
-$preview = ''
-if (Test-Path -LiteralPath (Join-Path $root 'Tidepool.rbxmx')) {
-    $preview = ([xml][IO.File]::ReadAllText((Join-Path $root 'Tidepool.rbxmx'))).roblox.Item.OuterXml
-}
 $xml = @"
 <roblox version="4">
 <External>null</External><External>nil</External>
-<Item class="Workspace" referent="World"><Properties><string name="Name">Workspace</string></Properties>$preview</Item>
+<Item class="Workspace" referent="World"><Properties><string name="Name">Workspace</string></Properties></Item>
 <Item class="ReplicatedStorage" referent="Shared"><Properties><string name="Name">ReplicatedStorage</string></Properties>$modules</Item>
 <Item class="ServerScriptService" referent="Server"><Properties><string name="Name">ServerScriptService</string></Properties>$servers</Item>
 <Item class="StarterPlayer" referent="Player"><Properties><string name="Name">StarterPlayer</string></Properties>
@@ -34,5 +30,5 @@ $xml = @"
 "@
 $check = [xml]$xml
 if ($check.SelectNodes('//ProtectedString').Count -ne $count -or $count -lt 3) { throw 'Incomplete build' }
-[IO.File]::WriteAllText((Join-Path $root 'MotionLab.rbxlx'), $xml + [char]10, [Text.UTF8Encoding]::new($false))
-Write-Output "Packed $count scripts in MotionLab.rbxlx"
+[IO.File]::WriteAllText((Join-Path $root 'Supernova.rbxlx'), $xml + [char]10, [Text.UTF8Encoding]::new($false))
+Write-Output "Packed $count scripts in Supernova.rbxlx"

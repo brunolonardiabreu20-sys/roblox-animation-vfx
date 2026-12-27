@@ -1,63 +1,50 @@
-# Five visual checks for three moves
+# Visual and Studio review
 
-The dash has the clearest direction. The contact light is less convincing. It hits the correct end of the bird but can obscure the tip of the beak. These judgments compare Studio captures with published examples. Stills cannot establish timing, frame rate or equivalent impact feel.
+**27 December 2026** · [Open the gallery](../README.md#gallery) · [Watch the Studio capture](../media/supernova.mp4)
 
-## 1 · Charge
+The brief included seven visual references. One was a sheet of motifs and another paired a blue vortex with red slashes. The result is eight original studies. The table describes what carried over and what changed. It does not claim that the effects outperform a particular game.
 
-![Charge pose](../media/charge.jpg)
-
-[Volleyball Legends](https://static.deltiasgaming.com/2025/05/Volleyball-legends.jpg) separates the serve meter from the heading indicator. Here the contracting circle shows buildup and the ground arrows show direction. The wing hid the gap in the first version. Moving it in front of the beak and leaving a dim guide made the remaining charge legible. **Comparable separation of aim and power.** The inward fragments are easier to lose than a solid meter at phone scale.
-
-## 2 · Dash
-
-![Dash pose](../media/dash.jpg)
-
-The [Strongest Battlegrounds side dash](https://image.thenerdstash.com/2024/02/The-Strongest-Battlegrounds-Side-Dash-1024x576.jpg) keeps the head clear while narrow cyan streaks describe travel. We replaced blunt bars with seven tapered streaks, folded the tips toward the tail and placed the live Trail behind the body. **Comparable directional clarity.** The brightest streak can merge with the glowing wing at smaller sizes. Try Pose 3 with Effects off.
-
-## 3 · Contact and dissipation
-
-| At 1.215 s | At 1.340 s |
-| --- | --- |
-| ![Contact](../media/contact.jpg) | ![Expanding ring](../media/burst.jpg) |
-
-In the [Untitled Boxing Game still](https://www.online-station.net/mobile-game/692385), the strongest light is localized between the fighters. Our first pass placed a broad white disc against an already luminous yellow target. The updated prism uses a matte amber center. We narrowed the core and tapered the splinters. **The contact point reads, with less fine detail at the center than the boxing reference.** During playback a single request for 18 particles supplements the geometry. Pose inspection omits time-dependent dust and the live Trail.
-
-## 4 · Near miss
-
-![Near miss](../media/clear.jpg)
-
-The [Blade Ball arena preview](https://tenor.com/view/blade-ball-blade-ball-fight-roblox-koji-kcji-gif-15796098406250574562) keeps the path to the threat visible. In our first miss, the belly crossed the prism and the target's own glow suggested contact. We lifted the route, extended its endpoint and dimmed the target. The miss now passes above the prism with no burst or recoil. **The hit and miss are distinct at this camera angle.** Multi-target combat readability remains untested.
-
-## 5 · Flare and landing
-
-| Braking | Landing ripple |
-| --- | --- |
-| ![Raised panels](../media/brake.jpg) | ![Ground contact](../media/perch.jpg) |
-
-Compare the shadow and runway markings in the [Pilot Training Flight Simulator preview](https://odysee.com/@gamerwei2:f/roblox-ptfs-landing-competition-md11:3). The falcon rises slightly before the feet plant and the chassis settles once. We lifted the body off the foot plane, dimmed the launch lights, removed the horizon stripe from this shot and added a pose at 1.74 seconds. **Comparable ground cues in profile.** The shallow ripple becomes a thin line at lower angles.
-
-## Studio results · December 25, 2026 ET
-
-Open MotionLab.rbxlx, start **Play** and run this in the **Server** command bar.
-
-```lua
-print(require(game.ReplicatedStorage.Checks)())
-```
-
-The packaged place returned this result.
-
-```text
-PASS | 12 runs | 122 pooled descendants | 21 pose resets | teardown clean
-```
-
-- Each of the three moves was sampled at 15, 30, 60 and 120 steps per second. Those frequencies exercise the timeline. They do not measure client frame rate.
-- Each run checked final effect visibility and pool size. Talon bottoms stayed at Y = 0.53 after 1.64 s on Perch. The miss check samples vertical clearance on the final segment. The paths are staged without collision detection.
-- Toggling effects after a hit preserves the spent flag. The test checks that re-enabling them cannot produce a second burst. During a separate live Play run the client reported **Strike 1, Feint 0, Perch 0**. These are emitter requests. The number of particles drawn depends on client settings.
-- The client cycled all 21 poses, exercised both speeds and hid the effects. The 122 descendants belong to the Effects folder. The stable count and teardown check do not measure GPU load or exclude every possible leak.
-- Studio's iPhone 13 landscape preset at 844 × 390 kept the action clear of the controls. No physical phone, multiplayer latency, published rig or cloud animation was tested. Studio also reported unrelated plugin icon warnings.
-
-| Contact | Clearance | Landing |
+| Reference | Studio result | Visual judgment |
 | --- | --- | --- |
-| ![Strike on phone](../media/phone.jpg) | ![Feint on phone](../media/phoneMiss.jpg) | ![Perch on phone](../media/phoneLand.jpg) |
+| 1 · Elemental projectile sheet | [Event Horizon](../media/event-horizon.jpg) | The bright rim keeps the dark center visible as the tail crosses the screen. The design develops one cosmic projectile in 3D. The rest of the sheet and its pixel grid are outside this study. |
+| 2 · Crimson ground burst | [Fault Star](../media/impact.jpg) | The white glint stays in front of red smoke and black radial strokes. The original has softer ink-like edges. Here the streaks read as longer shards. |
+| 3 · Suspended gold seals | [Solstice](../media/solstice.jpg) | Opposing rotation separates the two discs. The central tether and sparks remain legible from the front. The high view reveals the engraving but shortens the apparent chain. |
+| 4 · Blue funnel | [Stormbreak](../media/stormbreak.jpg) | The lightning narrows to a floor contact while the blue spiral widens above it. At high bloom some near-white branches merge at the base. |
+| 4 · Red crossing blades | [Crosscut](../media/crosscut.jpg) | Two cuts sweep across each other. The short white flash clears before the red trails. A floor ring marks the center. |
+| 5 · Rising orange fire | [Cinder Crown](../media/cinder-crown.jpg) | Bent, tapered flame tips rise above a low spiral. The gaps between tips keep the crown readable. The shapes are smoother than the angular reference. |
+| 6 · Sun with torn bands | [Solar Tide](../media/solar-tide.jpg) | Six shells travel at different speeds. Reducing core brightness and bloom restored orange between the bright strips. The surface is cleaner and less densely scratched than the illustration. |
+| 7 · Three violet tethers | [Nightfall](../media/nightfall.jpg) | Alternating planes make each link distinct. Moving the dark outline back fixed missing-looking links. A floating crystal anchors the chains in place of a character. |
 
-Each shot restarts with a cut. Quarter speed retimes the poses and solid effects. Native trail and particle lifetimes still use wall time. Reduced motion selects the pose viewer. There is no camera shake. The [short GIF](../media/flight.gif) samples live footage at a lower frame rate. Use Play to judge responsiveness.
+## Why playback matters
+
+[![Frame from Fault Star with the delayed smoke visible](../media/impact.jpg)](../media/supernova.mp4)
+
+At 15.44 seconds in the reel, Fault Star shows its delayed smoke behind the white glint. Compare the [direct pose preview](../media/fault-star.jpg), which isolates the radial geometry. A jump to the featured pose leaves out earlier emitter bursts. For smoke timing, play the shot normally or use quarter speed.
+
+## Tests on the packaged place
+
+The same [client test](../src/StudioTests.luau) passed on desktop and in Studio's iPhone 13 landscape simulator. It builds each shot twice, evaluates eight times per detail level including the featured pose and final clear, rewinds, checks emitter speed and pause, and calls destruction twice. It also samples the Crosscut flash on synthetic 12, 30 and 60 Hz timelines, then plays two simultaneous effects, cancels one twice and checks that the other clears on its own.
+
+| Shot | Full beams | Lite beams | Featured time |
+| --- | ---: | ---: | ---: |
+| Solar Tide | 760 | 214 | 1.65 s |
+| Nightfall | 921 | 402 | 1.36 s |
+| Solstice | 825 | 274 | 1.53 s |
+| Stormbreak | 622 | 246 | 1.75 s |
+| Fault Star | 507 | 207 | 1.16 s |
+| Cinder Crown | 403 | 161 | 1.18 s |
+| Crosscut | 274 | 146 | 1.31 s |
+| Event Horizon | 215 | 144 | 1.71 s |
+
+Counts include all beams created for one cast, including layers that appear at different times. They exclude emitters, lights and attachments. They are useful for comparing variants. They cannot predict a frame rate.
+
+## Device checks and limits
+
+| Nightfall · Lite | Solstice · High view |
+| --- | --- |
+| ![Landscape simulator showing Lite and the transport controls](../media/phoneNova.jpg) | ![Landscape simulator with the high camera showing both seals](../media/phoneHigh.jpg) |
+
+- **Desktop.** All seven on-screen buttons changed the expected state when clicked. The gallery stills and recording used Studio Play graphics level 19. Automatic quality can produce less bloom. The test setting was restored afterward.
+- **Phone simulator.** The iPhone 13 landscape preset was 844 × 390. We checked the rendered interface, Full and Lite modes, and the high camera. Simulated mouse input did not confirm touch activation. No physical phone was tested.
+- **Recording.** A local Studio capture stepped through the eight effects approximately every 3.5 seconds. The viewer normally cycles every 3.81 seconds. The gallery contains peak poses. The MP4 is a silent, scaled copy of the capture.
+- **Scope.** This was local Studio Play. There was no Roblox cloud publication, live multiplayer test, gameplay integration or device performance certification. Repeated casts in a busy scene need profiling before shipping.

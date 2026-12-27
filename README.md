@@ -1,48 +1,48 @@
-# Kestrel · Roblox animation and VFX lab
+# Supernova · Roblox VFX
 
-A mechanical falcon strikes a target, flies over it and lands on a perch. Step through the same moments with the effects on and off. Each move has a readable silhouette, an independent visual cue and a test that exercises its timing.
+Eight original effects in one playable Studio place. Watch the sequence, pause a spell, then move the camera around it to see how the pieces fit together.
 
-![Studio recording of Strike, Feint and Perch](media/flight.gif)
+**[Open the Studio place](Supernova.rbxlx)** · [Watch the 28-second reel](media/supernova.mp4) · [Use an effect in your game](docs/studio.md) · [Explore the 13 tutorials](docs/studies.md)
+
+[![Eight highlights recorded in Studio Play](media/preview.gif)](media/supernova.mp4)
+
+*Recorded in Roblox Studio. The preview cuts between eight highlights. The silent MP4 shows longer casts. Both feature bright flashes.*
 
 ## Try it
 
-Download **Code → Download ZIP**, extract it and open [MotionLab.rbxlx](MotionLab.rbxlx) in Roblox Studio. Press **Play**. The scene is generated on the client, so an empty Edit view is expected.
+Download **Code → Download ZIP**, extract it and open **Supernova.rbxlx** in Roblox Studio. Press **Play**. The stage and effects appear on the client, so Edit starts empty. The place uses built-in textures and Luau geometry. No plugin, uploaded mesh, published experience or animation ID is needed.
 
-| Control | Action |
+Start with **Nightfall**. Pause it with **P** at the moment all three chains are taut, then press **V** twice to see the floor seal from above. Press **Space** to resume.
+
+| Controls | Action |
 | --- | --- |
-| Replay | Restart the selected 2.7-second shot |
-| Move | Cycle Strike → Feint → Perch |
-| Speed | Switch the pose timeline between full speed and quarter speed |
-| Pose | Freeze on the next of seven review poses |
-| Effects | Toggle the charge, speed lines, burst and ripple. The bird and target remain visible. |
+| Back / Next or ← / → | Switch effect |
+| Pause / Play or Space | Hold or resume the cast |
+| Cycle / Repeat or L | Run the gallery or loop the current effect |
+| 1x / 0.25x or R | Change playback speed |
+| Front / Side / High / Orbit or V | Change camera view |
+| Full / Lite or D | Rebuild with more or fewer strokes |
+| P · H · B | Show the featured pose · hide or show controls · toggle bloom |
 
-Try **Strike → Pose 4 → Effects**. Does the beak still meet the target without the flash? Then try **Feint → Pose 4**. There should be clear air under the bird and no flash. **Perch → Pose 6** catches the feet on the pad as the ripple expands.
+## Gallery
 
-| Charge | Travel | Contact |
-| --- | --- | --- |
-| ![Charge](media/charge.jpg) | ![Dash](media/dash.jpg) | ![Impact](media/contact.jpg) |
+Click any still for a larger Studio capture. Numbers double as effect IDs for the [Luau module](src/Supernova.luau).
 
-## What to read
-
-- [Visual comparisons and Studio evidence](docs/review.md) pairs the individual effects with reference images, names the weak points and explains what changed.
-- [Five games and YouTube viewing cues](docs/motion.md) cover fighting, arena play, sports and shooters. [Flight and harvesting references](docs/genres.md) add two noncombat examples.
-- [Flight mechanics](docs/flight.md) explains folding and braking. [Animation Editor and markers](docs/editor.md) covers adapting the timing ideas to a character rig.
-- [Effect troubleshooting](docs/effects.md) helps isolate invisible trails, crowded impacts and missed cues.
-
-## Adapt the source
-
-The bird is a custom animated assembly of rigid panels. It uses no uploaded animation, third-party model, plugin or external module. The motion is driven by time. The effects do not deal damage or decide whether a player hit something.
-
-| Module | Responsibility |
+| 01 · Solar Tide | 02 · Nightfall |
 | --- | --- |
-| [Flight](src/Flight.luau) | Sample a pose at any timestamp, including wing fold, tail angle, foot contact and movement phase. |
-| [Falcon](src/Falcon.luau) | Build a bird and evaluate local hinge transforms from a fresh base each frame. |
-| [Effects](src/Effects.luau) | Reuse the arc, streak and fragment parts. Control the trail and single particle emitter. |
-| [Canvas](src/Canvas.luau) | Create the parts, UI and camera used by the lab. |
-| [Showcase](src/Showcase.client.luau) | Assemble the runway, bind the controls and advance playback. |
-| [Stage](src/Stage.server.luau) | Suppress player spawning in this standalone room. |
-| [Checks](src/Checks.luau) | Exercise all moves, effect lifetimes and interruption paths. |
+| [![Orange sphere with streaked plasma and arcs along the ground](media/solar-tide.jpg)](media/solar-tide.jpg) | [![Three violet sigils chained to a suspended prism](media/nightfall.jpg)](media/nightfall.jpg) |
+| **03 · Solstice** | **04 · Stormbreak** |
+| [![Twin spinning gold seals and a vertical chain](media/solstice.jpg)](media/solstice.jpg) | [![Blue storm funnel with forked lightning](media/stormbreak.jpg)](media/stormbreak.jpg) |
+| **05 · Fault Star** | **06 · Cinder Crown** |
+| [![White glint and black radial spikes over a red floor](media/fault-star.jpg)](media/fault-star.jpg) | [![Orange and gold flame tips rising from concentric rings](media/cinder-crown.jpg)](media/cinder-crown.jpg) |
+| **07 · Crosscut** | **08 · Event Horizon** |
+| [![Two scarlet slashes cross in a white flash](media/crosscut.jpg)](media/crosscut.jpg) | [![Dark comet with a blue and violet electrical tail](media/event-horizon.jpg)](media/event-horizon.jpg) |
 
-For an interactive prototype, copy Flight, Falcon, Effects and Canvas into one folder. Call the Falcon and Effects factories once with the same parent. Pass each sampled pose to the drawing function, then pass its returned base transform to the effects object. See [the playback loop](src/Showcase.client.luau). The sample uses a fixed world-space runway. Move the target, effect sockets, camera and flight path together when relocating it. Keep the camera, lighting and character settings local to the demo.
+## Build, study and test
 
-To rebuild, close the place, preserve any Studio-only edits and run `pwsh -File ./build.ps1` in PowerShell 7. It replaces MotionLab.rbxlx with the current sources. The static poses and GIF in this repository are captures from the lab.
+- [Studio guide](docs/studio.md) covers the two reusable modules, cancellation, placement, layer timing, rebuilding and tests.
+- [Visual review](docs/review.md) compares each effect to its brief and records Full and Lite counts and simulator limits.
+- [Tutorial notes](docs/studies.md) connect 38 timestamped passages to specific design decisions. The project uses original geometry and code.
+- [Kestrel archive](legacy/kestrel/README.md) preserves the earlier procedural falcon animation lab, its place, source, tests and documentation.
+
+This is a client-side showcase. The stage disables character spawning and takes over camera and lighting. Copy only **Ink** and **Supernova** to reuse the effects in another experience.
