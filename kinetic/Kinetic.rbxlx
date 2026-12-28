@@ -1,0 +1,812 @@
+<roblox version="4">
+<External>null</External><External>nil</External>
+<Item class="Workspace" referent="World"><Properties><string name="Name">Workspace</string></Properties></Item>
+<Item class="ReplicatedStorage" referent="Shared"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class='ModuleScript' referent='Actor'><Properties><string name='Name'>Actor</string><ProtectedString name='Source'>local V,C,A,rad = Vector3.new,CFrame.new,CFrame.Angles,math.rad
+local X,Y,Z = Vector3.xAxis,Vector3.yAxis,Vector3.zAxis
+local steel,black,pearl,gold,mint,red,white = &quot;293356&quot;,&quot;0d1025&quot;,&quot;d9eaff&quot;,&quot;ffac4c&quot;,&quot;4dfbff&quot;,&quot;e6274c&quot;,&quot;fffaff&quot;
+local Actor = {}
+local function limbFrame(a,b,side)
+    local y=(b-a).Unit
+    if math.abs(y:Dot(side))&gt;.999 then side=Y end
+    local x=y:Cross(side).Unit
+    return CFrame.fromMatrix((a+b)*.5,x,y)
+end
+local function hinge(a,b,pole,len)
+    local d=b-a
+    local v=d.Unit
+    return (a+b)*.5+(pole-v*v:Dot(pole)).Unit*math.sqrt(math.max(0,len*len-d:Dot(d)*.25))
+end
+
+-- Targets in local space relative to ground under the pelvis. Facing is +X.
+function Actor.solve(s)
+    local pose={}
+    local hip=V(0,s.h,0)
+    local body=C(hip)*A(0,rad(s.twist or 0),0)*A(0,0,rad(s.lean))
+    local root=C(s.x,0,s.z or 0)*A(0,rad(s.yaw or 0),0)
+    local pivot=V(0,s.h+.3,0)
+    root=root*C(pivot)*A(0,0,rad(s.spin or 0))*C(-pivot)
+    pose.Chest=body
+    pose.Mask=C(body*V(0,1.44,0))*A(0,rad((s.twist or 0)*.4-7),rad(s.lean*.31+(s.nod or 0)))
+    pose.Belt=C(hip)*A(0,rad((s.twist or 0)*.35),0)
+    for _,sign in {-1,1} do
+        local q=sign==1 and &quot;R&quot; or &quot;L&quot;
+        local foot=s[q]
+        local socket=hip+Z*(sign*.34)
+        local ankle=V(foot.X,foot.Y+.29,foot.Z)
+        local knee=hinge(socket,ankle,V(1,.04,sign*.23),1.18)
+        pose[q..&quot;Thigh&quot;]=limbFrame(knee,socket,Z)
+        pose[q..&quot;Shin&quot;]=limbFrame(ankle,knee,Z)
+        pose[q..&quot;Boot&quot;]=C(ankle)*A(0,0,rad(s[q..&quot;Toe&quot;] or 0))
+        local shoulder=body*V(0,1.04,sign*.70)
+        local arm=s[q..&quot;H&quot;]
+        local hand=shoulder+arm.Unit*math.min(1.806,arm.Magnitude)
+        local elbow=hinge(shoulder,hand,V(-.8,-.78,sign*.94),.91)
+        pose[q..&quot;Arm&quot;]=limbFrame(elbow,shoulder,Z)
+        pose[q..&quot;Cuff&quot;]=limbFrame(hand,elbow,Z)
+        pose[q..&quot;Hand&quot;]=C(hand)*pose[q..&quot;Cuff&quot;].Rotation
+    end
+    local anchor=body*V(-.35,1.32,.08)
+    for j=1,8 do
+        local wave=.21*math.sin(s.f*.30-j*.55)+(s.wind or 0)*.65
+        local cf=A(0,.22*math.sin(s.f*.135-j*.45),wave-.036*j)
+        pose[&quot;Silk&quot;..j]=C(anchor)*cf*C(-.225,0,0)
+        anchor-=cf.XVector*.45
+    end
+    for n,v in pose do pose[n]=root*v end
+    return pose
+end
+function Actor.new(parent,rival)
+    local steel,black,pearl,gold,mint,red=steel,black,pearl,gold,mint,red
+    if rival then steel,black,pearl,gold,mint,red=&apos;572443&apos;,&apos;180f27&apos;,&apos;cf3c57&apos;,&apos;ffa073&apos;,&apos;ffd093&apos;,&apos;431a49&apos; end
+    local model=Instance.new(&quot;Model&quot;)
+    model.Name=rival and &quot;Vesper&quot; or &quot;Sable&quot;
+    local items={}
+    local function add(g,cf,x,y,z,color,shape,neon)
+        local p=Instance.new(&quot;Part&quot;)
+        p.Name=string.format(&quot;%s_%03d&quot;,g,#items+1)
+        p:SetAttribute(&quot;Group&quot;,g)
+        p.Anchored=true
+        p.CanCollide,p.CanTouch,p.CanQuery=false,false,false
+        p.Color=Color3.fromHex(color)
+        p.Shape=Enum.PartType[shape or &quot;Block&quot;]
+        p.Size=V(x,y,z)
+        p.Material=neon and Enum.Material.Neon or Enum.Material.SmoothPlastic
+        p.Parent=model
+        table.insert(items,{p,g,cf})
+    end
+    add(&quot;Chest&quot;,C(0,.66,0),.76,1.25,1.08,black)
+    add(&quot;Chest&quot;,C(0,.96,0),.88,.66,1.28,steel)
+    for j=1,3 do
+        add(&quot;Chest&quot;,C(.38,.23+j*.255,0)*A(0,0,-.12),.20,.24,.82+j*.095,pearl)
+    end
+    add(&quot;Chest&quot;,C(.51,1.01,0)*A(.785,0,0),.09,.4,.4,gold)
+    add(&quot;Chest&quot;,C(.57,1.01,0)*A(.785,0,0),.06,.25,.25,mint,nil,true)
+    add(&quot;Belt&quot;,C(0,.08,0),.88,.28,1.19,red)
+    add(&quot;Belt&quot;,C(.44,.08,0),.12,.28,.37,gold)
+    add(&quot;Chest&quot;,C(0,1.35,0),1.05,.29,1.22,red)
+    for j=1,8 do
+        add(&quot;Silk&quot;..j,C(),.49,.41-.025*j,.075,red)
+        add(&quot;Silk&quot;..j,C(0,-.155+.012*j,0),.50,.036,.088,gold)
+    end
+    add(&quot;Mask&quot;,C(0,.54,0),1.14,1.09,1.20,black)
+    add(&quot;Mask&quot;,C(-.08,.79,0),1.16,.65,1.30,pearl)
+    add(&quot;Mask&quot;,C(.48,.23,0)*A(0,0,.2),.27,.37,.88,steel)
+    add(&quot;Mask&quot;,C(.643,.20,0),.035,.15,.27,black)
+    for _,sign in {-1,1} do
+        local g=sign==1 and &quot;R&quot; or &quot;L&quot;
+        local function side(n,cf,x,y,z,color,shape,neon)
+            add(g..n,cf,x,y,z,color,shape,neon)
+        end
+        add(&quot;Mask&quot;,C(.58,.54,.32*sign)*A(-.21*sign,0,0),.09,.12,.51,mint,nil,true)
+        add(&quot;Mask&quot;,C(.51,.77,.34*sign)*A(-.26*sign,0,0),.3,.22,.72,pearl)
+        add(&quot;Mask&quot;,C(.44,.89,.5*sign)*A(.95*sign,0,-.14),.2,.86,.18,gold)
+        add(&quot;Mask&quot;,C(.50,1.25,.96*sign)*A(.46*sign,0,-.17),.105,.62,.096,gold)
+        add(&quot;Mask&quot;,C(-.24,.38,.63*sign)*A(0,0,-.23),.67,.87,.18,steel)
+        add(&quot;Mask&quot;,C(0,.58,.75*sign)*A(0,math.pi/2,0),.12,.4,.4,gold,&quot;Cylinder&quot;)
+        for _,limb in {&quot;Arm&quot;,&quot;Cuff&quot;,&quot;Thigh&quot;,&quot;Shin&quot;} do
+            local leg=limb==&quot;Thigh&quot; or limb==&quot;Shin&quot;
+            local h=leg and 1.18 or .91
+            local w=leg and .52 or .42
+            side(limb,C(),w,h,w,black)
+            side(limb,C(0,.03,0),w+.11,h*.69,w+.10,(limb==&quot;Thigh&quot; or limb==&quot;Arm&quot;) and steel or pearl)
+            side(limb,C(0,-.26*h,0),w+.13,.10,w+.13,gold)
+            side(limb,C(0,h*.41,0),w+.035,.25,w+.035,steel)
+        end
+        side(&quot;Arm&quot;,C(0,.36,sign*.08)*A(-.22*sign,0,0),.76,.52,.69,pearl)
+        side(&quot;Arm&quot;,C(0,.15,sign*.09)*A(-.22*sign,0,0),.78,.09,.72,gold)
+        side(&quot;Cuff&quot;,C(0,-.02,sign*.27),.19,.38,.065,mint,nil,true)
+        side(&quot;Hand&quot;,C(),.45,.46,.45,black)
+        side(&quot;Boot&quot;,C(.15,-.04,0),.92,.36,.63,steel)
+        side(&quot;Boot&quot;,C(.15,-.225,0),1,.13,.68,black)
+        side(&quot;Boot&quot;,C(.47,-.065,0),.37,.28,.65,pearl)
+        side(&quot;Shin&quot;,C(.24,.39,0)*A(0,0,.15),.28,.41,.57,pearl)
+    end
+    model.Parent=parent
+    return function(s)
+        local pose=Actor.solve(s)
+        for _,item in items do item[1].CFrame=pose[item[2]]*item[3] end
+        return pose
+    end,model
+end
+return Actor
+</ProtectedString></Properties></Item> <Item class='ModuleScript' referent='Arena'><Properties><string name='Name'>Arena</string><ProtectedString name='Source'>local V,C,A,hex=Vector3.new,CFrame.new,CFrame.Angles,Color3.fromHex
+local function part(parent,cf,size,color,lit,shape)
+    local p=Instance.new(&quot;Part&quot;)
+    p.Anchored=true
+    p.CanCollide,p.CanQuery,p.CanTouch,p.CastShadow=false,false,false,false
+    p.Size,p.Color,p.CFrame=size,hex(color),cf
+    p.Material=lit and Enum.Material.Neon or Enum.Material.SmoothPlastic
+    p.Shape=shape or Enum.PartType.Block
+    p.Parent=parent
+    return p
+end
+local Arena={part=part}
+function Arena.make(world,id,shot)
+    local function add(...) return part(world,...) end
+    local lighting=game:GetService(&quot;Lighting&quot;)
+    lighting.ClockTime,lighting.Brightness=15.4,1.6
+    lighting.Ambient,lighting.OutdoorAmbient=hex(&quot;9398b4&quot;),hex(&quot;abb6d3&quot;)
+    lighting.FogStart,lighting.FogEnd=22,86
+    lighting.FogColor=hex(({&quot;65589f&quot;,&quot;a14261&quot;,&quot;366a99&quot;,&quot;372660&quot;})[id])
+    local bloom=lighting:FindFirstChild(&quot;KineticBloom&quot;) or Instance.new(&quot;BloomEffect&quot;)
+    bloom.Name,bloom.Size,bloom.Intensity,bloom.Threshold=&quot;KineticBloom&quot;,28,.36,1.25
+    bloom.Parent=lighting
+    local rng=Random.new(17)
+    local accent=shot.color
+    local function roof(x,w)
+        add(C(x,-.58,0),V(w,1.12,11),&quot;151533&quot;)
+        add(C(x,-6,.0),V(w-.2,10,10),&quot;242644&quot;)
+        for j=-3,3 do
+            add(C(x,-.075,j*1.5),V(w,.15,1.48),j%2==0 and &quot;313859&quot; or &quot;343e64&quot;)
+        end
+        for _,dir in {-1,1} do
+            add(C(x,-.31,dir*5.51),V(w,.12,.06),accent,true)
+            add(C(x+dir*(w/2-.22),.012,0),V(.22,.02,10.5),accent,true)
+            add(C(x,.012,dir*3.4),V(w,.015,.06),&quot;a4bcf2&quot;)
+        end
+        for j=0,math.floor(w/2)-1 do
+            local dx=x-w*.5+1+j*2
+            add(C(dx,.015,2.4)*A(0,.5,0),V(.22,.03,.46),&quot;ec7145&quot;)
+        end
+    end
+    if id==1 then roof(-18,30) roof(18,30) else roof(0,46) end
+    for layer=1,2 do
+        for i=-10,10 do
+            local x=i*5.5+layer*1.2
+            local h=rng:NextNumber(-5,layer==1 and 5 or 16)
+            local z=-layer*15-rng:NextNumber(2,6)
+            add(C(x,h-22,z),V(5,44,5),layer==1 and &quot;252547&quot; or &quot;24203f&quot;)
+            add(C(x,h+.035,z),V(4.96,.08,4.96),&quot;504d77&quot;)
+            for j=1,4 do
+                local a=({accent,&quot;fab075&quot;,&quot;f17095&quot;,&quot;9d91ff&quot;})[rng:NextInteger(1,4)]
+                add(C(x+1.18,h-j*.98,z+2.53),V(1.44,.23,.05),a,j==1)
+                add(C(x-1.1,h-j*.98,z+2.53),V(.5,.23,.05),&quot;636292&quot;)
+            end
+            if i%3==1 then
+                add(C(x,h+1.83,z),V(.08,3.67,.08),&quot;263553&quot;)
+                add(C(x,h+3.75,z),V(.16,.16,.16),&quot;ff296d&quot;,true)
+            end
+        end
+    end
+    for i=0,29 do
+        local a=i*math.pi/15
+        add(A(0,a,0)*C(0,0,-63),V(15,140,2),&quot;35305b&quot;)
+    end
+    add(C(-24,10,-44),V(13,13,13),&quot;ff8c6b&quot;,true,Enum.PartType.Ball)
+    local update=shot.setup and shot.setup(world,part)
+    local shadows={}
+    for i=1,shot.count or 1 do
+        shadows[i]=add(C(),V(.02,2,2),&quot;14172e&quot;,false,Enum.PartType.Cylinder)
+    end
+    local spark={}
+    for j=1,22 do
+        local a=j*2.4
+        local p=add(C(),V(.045,.052,.4),j%3==0 and &quot;fff0b0&quot; or accent,true)
+        p.Transparency=1
+        spark[j]={p,V(math.cos(a),.15+(j%7)*.19,math.sin(a))}
+    end
+    return function(f,states,poses)
+        for i,s in states do
+            local shadow=shadows[i]
+            shadow.Transparency=(id==1 and math.abs(s.x)&lt;3.8) and 1 or math.clamp(.18+(s.h-2)*.18,.18,.92)
+            shadow.CFrame=C(s.x,.018,s.z or 0)*A(0,0,math.pi*.5)
+        end
+        local u=(f-shot.hit)/15
+        if u&gt;=0 and u&lt;1 then
+            local origin=shot.impact and shot.impact(f,poses) or V(5.43,.16,0)
+            for j,b in spark do
+                local dir=b[2]
+                local loc=origin+dir*(.4+(1-(1-u)^3)*(2+j%5*.5))-V(0,u*u*1.9,0)
+                b[1].CFrame=CFrame.lookAt(loc,loc+dir)
+                b[1].Transparency=u
+            end
+        else for _,b in spark do b[1].Transparency=1 end end
+        if update then update(f,states,poses) end
+    end
+end
+return Arena
+</ProtectedString></Properties></Item> <Item class='ModuleScript' referent='Counter'><Properties><string name='Name'>Counter</string><ProtectedString name='Source'>local M=require(script.Parent.Motion)
+local Actor=require(script.Parent.Actor)
+local trail=require(script.Parent.Streak)
+local V,C,A=Vector3.new,CFrame.new,CFrame.Angles
+local function sample(f)
+    -- Both fighters pause for three frames. The shutter, particles and camera use wall time.
+    local t=f-math.clamp(f-50,0,3)
+    local function k(keys) return M.keys(t,keys) end
+    local function planted(s,side,fx,back)
+        s.R=V(side*(fx-s.x),0,.50)
+        s.L=V(side*(back-s.x),0,-.52)
+    end
+    local guard=M.beat(t,9,20)-M.beat(t,24,36)
+    local load=M.beat(t,22,39)-M.beat(t,43,50)
+    local hit=M.beat(t,43,50)-M.beat(t,55,70)
+    local reach=M.beat(t,22,50)-M.beat(t,60,82)
+    local a=M.stance(t,-1.92-.21*guard-.22*load+.34*reach+.257*hit)
+    planted(a,1,-1.20,-2.63)
+    a.lean=-8+12*guard-12*load-9*hit
+    a.twist=-15+24*guard-27*load+39*hit
+    a.h=2.04-.18*guard-.48*load+.04*hit
+    a.wind=guard*.75-hit*.45
+    a.RH=k({{0,V(.65,.24,-.22)},{22,V(.81,.54,-.28)},{38,V(-.30,-.58,.1)},
+        {43,V(-.30,-.58,.1)},{50,V(1.73,-.175,-.22)},{54,V(1.73,-.175,-.22)},{70,V(.76,.14,-.17)}})
+    a.LH=k({{0,V(.81,.21,.15)},{19,V(1.05,.21,.44)},{25,V(.94,.54,.48)},
+        {41,V(.88,.42,.05)},{52,V(-.59,-.86,-.42)},{73,V(.96,.34,.16)}})
+    local punch=M.beat(t,13,21)-M.beat(t,23,36)
+    local recoil=M.beat(t,50,63)
+    local step=M.beat(t,62,78)
+    local shift=3.65*recoil+.7*step
+    local b=M.stance(t,1.92-.38*punch+shift,180)
+    planted(b,-1,1.20+3.65*recoil+1.20*M.beat(t,65,79),2.63+3.65*recoil)
+    b.lean=k({{0,-10},{12,2},{21,-20},{35,-7},{50,-10},{56,27},{62,23},{69,-29},{88,-6}})
+    b.twist=13+18*punch-40*M.beat(t,50,60)+42*M.beat(t,63,87)
+    b.nod=22*M.beat(t,50,57)-25*M.beat(t,60,75)
+    b.h=k({{0,2.04},{13,1.80},{20,2.02},{37,1.96},{50,2.04},{60,1.97},{66,1.62},{85,2.01}})
+    local u=math.clamp((t-50)/14,0,1)
+    local rise=4*1.72*u*(1-u)
+    b.h+=rise
+    b.R+=V(0,rise+.62*math.sin(math.pi*u)+.44*math.sin(math.pi*step),0)
+    b.L+=V(0,rise,0)
+    b.RToe=-27*math.sin(math.pi*u)
+    b.wind=.76*math.sin(math.pi*u)
+    b.RH=k({{0,V(.74,.35,.07)},{13,V(-.26,-.54,.05)},{21,V(1.70,.14,-.17)},
+        {25,V(1.46,.75,.03)},{37,V(.61,-.35,.6)},{50,V(.71,-.24,.65)},{60,V(1.31,1,.38)},{73,V(1.23,-.68,.17)},{91,V(.74,.35,.07)}})
+    b.LH=k({{0,V(.87,.11,.02)},{23,V(.39,.46,-.31)},{46,V(.45,-.77,-.37)},
+        {57,V(-.90,.61,-.65)},{69,V(1.12,-.79,-.21)},{86,V(.98,.18,.08)}})
+    local zoom=M.beat(f,24,49)-M.beat(f,53,69)
+    return {a,b},V(.1+shift*.46,2.46+.42*zoom+.25*rise,0),8.3-1.04*zoom+1.4*recoil
+end
+local function point(t,i)
+    local states=sample(t)
+    return Actor.solve(states[i]).RHand.Position
+end
+local origin=point(50,1)
+local function setup(world,part)
+    for _,side in {-1,1} do
+        local x=side*9
+        part(world,C(x,1.75,-4),V(.61,3.5,.61),&quot;242242&quot;)
+        part(world,C(x,3.52,-4),V(.65,.20,.65),&quot;ffab51&quot;,true)
+        for i=1,3 do
+            part(world,C(x*.5,.92*i,-4),V(9,.075,.09),side==1 and &quot;ff4661&quot; or &quot;25ccff&quot;,true)
+        end
+    end
+    local jab=trail(world,part,14,21,5,.22,&quot;ff3652&quot;,function(t) return point(t,2) end)
+    local cross=trail(world,part,43,50,7,.34,&quot;56ffff&quot;,function(t) return point(t,1) end)
+    local burst={}
+    for i=1,16 do
+        burst[i]=part(world,C(),V(.05,.05,.2),i%2==1 and &quot;fffac5&quot; or &quot;ffa034&quot;,true)
+    end
+    return function(f)
+        jab(f) cross(f)
+        local hit=f&gt;=50
+        local u=(f-(hit and 50 or 21))/(hit and 9 or 6)
+        for j,p in burst do
+            p.Transparency=1
+            if u&gt;=0 and u&lt;1 then
+                local cf=C(hit and origin or point(21,2))*A(0,0,j*math.pi/8+.19)
+                local len=(hit and 1.25 or .56)*(1-u)*(j%2==1 and 1 or .48)
+                p.CFrame=cf*C(.15+len/2+u*(hit and 2 or 1),0,.27)
+                p.Size=V(len,.11*(1-u)+.022,.05)
+                p.Transparency=u
+            end
+        end
+    end
+end
+return {name=&quot;REVERSAL&quot;,caption=&quot;Parry  /  Cross  /  Recoil&quot;,count=2,length=104,
+    poses={12,21,39,50,53,60,69,88},sample=sample,setup=setup,angle=.22,width=11.5,
+    color=&quot;ffb756&quot;,hit=50,impact=function() return origin end}
+</ProtectedString></Properties></Item> <Item class='ModuleScript' referent='Leviathan'><Properties><string name='Name'>Leviathan</string><ProtectedString name='Source'>local M=require(script.Parent.Motion)
+local Actor=require(script.Parent.Actor)
+local trail=require(script.Parent.Streak)
+local V,C,A=Vector3.new,CFrame.new,CFrame.Angles
+local sin,pi=math.sin,math.pi
+local function clock(f) return f-math.clamp(f-66,0,4) end
+local function sample(f)
+    local t=clock(f)
+    local function k(keys) return M.keys(t,keys) end
+    local up=math.clamp((t-27)/62,0,1)
+    local fly=4*5.9*up*(1-up)
+    local evade=M.beat(t,27,43)
+    local strike=M.beat(t,50,66)
+    local back=M.beat(t,66,89)
+    local s=M.stance(t,-5.3-1.4*evade+5.9*strike-2.05*back)
+    local coil=M.beat(t,10,22)-M.beat(t,22,27)
+    local tuck=M.beat(t,27,40)-M.beat(t,48,60)
+    local compress=M.beat(t,89,95)-M.beat(t,95,116)
+    s.h=2.10-.43*coil-.47*compress
+    s.twist=k({{0,7},{22,-31},{38,4},{55,-37},{66,23},{78,-10},{93,26},{118,4}})
+    s.lean=k({{0,-7},{22,-34},{33,8},{45,12},{56,-16},{66,-26},{76,4},{88,-6},{95,-35},{116,-9}})
+    s.nod=k({{0,19},{22,23},{38,-28},{49,-11},{66,3},{85,18},{120,10}})
+    s.wind=-strike+.64*back+.42*compress
+    s.R=k({{27,s.R},{39,V(1.02,1.44,.6)},{53,V(.42,.98,.49)},
+        {66,V(-1.36,.54,.56)},{80,V(.33,.85,.5)},{89,V(.84,0,.55)}})
+    s.L=k({{27,s.L},{40,V(-.44,1.44,-.5)},{56,V(.98,1.19,-.5)},
+        {68,V(.89,.92,-.55)},{89,V(-.64,0,-.5)}})
+    s.RToe=-40*(tuck+strike-back)
+    s.LToe=-29*tuck
+    s.RH=k({{0,V(.76,.11,.15)},{23,V(-.88,-.97,.30)},{36,V(1.02,1.09,.25)},
+        {54,V(-1.18,-.72,.44)},{60,V(-.66,-.47,.35)},{66,V(1.74,.12,-.35)},
+        {71,V(1.64,.08,-.29)},{84,V(.44,.72,.28)},{94,V(-1.49,-.57,.4)},{116,V(.39,-1.39,.13)}})
+    s.LH=k({{0,V(1.24,.22,-.16)},{22,V(1.16,-.6,-.45)},{33,V(-1.27,.27,-.38)},
+        {55,V(1.14,.52,-.19)},{67,V(-1.32,-.65,-.44)},{85,V(1.17,.42,-.19)},{95,V(.99,-1,-.18)},{117,V(.92,-.55,-.11)}})
+    s.h+=fly
+    s.R+=V(0,fly,0) s.L+=V(0,fly,0)
+    local zoom=M.beat(f,44,66)-M.beat(f,71,88)
+    local aim=V(.5-3.45*M.beat(t,22,38)+4.9*M.beat(t,45,64)-1.44*back,4.22+fly*.64,0)
+    return {s},aim,14-4.18*zoom
+end
+local function fist(f) return Actor.solve(sample(f)[1]).RHand.Position end
+local mark=fist(66)
+local function head(f)
+    local t=clock(f)
+    local p=M.keys(t,{{0,V(5,5.43,0)},{19,V(7.16,6.59,0)},{26,V(7.9,6.93,0)},
+        {40,V(-3.38,2.28,0)},{45,V(-3.17,2.33,0)},{59,V(3.02,6.73,0)},
+        {66,mark+V(2.99,0,0)},{77,V(8.25,9.3,0)},{93,V(7.15,4.78,0)},{123,V(5,5.43,0)}})
+    local pitch=M.keys(t,{{0,11},{24,-9},{37,5},{41,0},{55,19},{66,0},{76,-26},{97,11},{122,7}})
+    return C(p)*A(0,0,math.rad(pitch))
+end
+local function setup(world,part)
+    local dark,blue,gold,ice,hot=&quot;171331&quot;,&quot;413998&quot;,&quot;ffad3c&quot;,&quot;64fff0&quot;,&quot;ff3568&quot;
+    local face,jaw,spine,eyes={},{},{},{}
+    local function add(group,cf,x,y,z,col,glow,shape)
+        local p=part(world,C(),V(x,y,z),col,glow,shape)
+        table.insert(group,{p,cf})
+        return p
+    end
+    local function place(group,cf)
+        for _,b in group do b[1].CFrame=cf*b[2] end
+    end
+    local function plate(g,x,y,z,b,h,w,rot,col,glow)
+        return add(g,C(x,y,z)*A(0,0,rot),b,h,w,col,glow)
+    end
+    plate(face,0,.36,0,2.9,2.05,2.74,.04,dark)
+    plate(face,-1.64,.03,0,2.05,.87,2.10,.03,blue)
+    plate(face,-1.87,.48,0,1.61,.23,1.8,.08,gold)
+    plate(face,-2.695,0,0,.13,.55,1.9,0,dark)
+    plate(face,-2.755,0,0,.07,.34,.47,0,ice,true)
+    plate(face,.16,1.38,0,2.5,.34,2.26,.14,blue)
+    plate(face,.71,1.68,0,2.8,.22,.56,.27,gold)
+    plate(jaw,-1.7,.0,0,3.52,.45,2.3,-.018,blue)
+    plate(jaw,-1.73,.23,0,3.18,.09,1.96,0,hot,true)
+    plate(jaw,-2.2,-.28,0,2.44,.16,1.83,.01,gold)
+    for _,side in {-1,1} do
+        local z=side
+        plate(face,-.31,.4,z*1.35,2.42,.90,.32,-.15,blue)
+        plate(face,-.63,.57,z*1.54,1.65,.58,.15,.12,dark)
+        table.insert(eyes,plate(face,-.84,.56,z*1.64,1.10,.23,.08,.22,ice,true))
+        plate(face,-.47,.91,z*1.61,2.49,.26,.45,.27,gold)
+        plate(face,.76,.16,z*1.38,1.63,.29,.51,.44,gold)
+        plate(face,1.14,.65,z*1.55,2.11,.41,.40,.34,blue)
+        plate(face,1.46,1.55,z*1.1,3.13,.44,.44,.45,gold)
+        plate(face,3.19,2.31,z*1.1,1.73,.19,.22,.24,ice,true)
+        plate(face,1.07,-.27,z*1.39,1.79,.22,.37,-.42,blue)
+        plate(face,-2.42,.23,z*1.084,.31,.12,.07,0,dark)
+        add(face,C(.55,.19,z*1.63)*A(0,1.57,0),.19,.86,.86,dark,false,Enum.PartType.Cylinder)
+        add(face,C(.55,.19,z*1.75)*A(0,1.57,0),.08,.56,.56,ice,true,Enum.PartType.Cylinder)
+        for i=1,4 do
+            local x=-2.49+(i-1)*.47
+            local h=i==1 and .66 or .32
+            plate(face,x,-.38-h/2,z*.97,.18,h,.19,.08,&quot;fff4d4&quot;)
+            plate(jaw,x-.51,.4,z*.83,.15,.34,.15,-.08,&quot;fff4d4&quot;)
+        end
+    end
+    for i=1,15 do
+        local r=1.22-.048*i
+        local seg={}
+        spine[i]=seg
+        plate(seg,0,0,0,1.73,1.85*r,1.91*r,0,dark)
+        plate(seg,.1,.05,0,1.31,2*r,2.07*r,0,blue)
+        plate(seg,.52,0,0,.14,2.08*r,2.16*r,0,gold)
+        plate(seg,.25,1.11*r,0,1.25,.42*r,.36,.38,gold)
+        for _,sign in {-1,1} do
+            plate(seg,0,.12,r*1.07*sign,.89,.17,.09,.15,ice,true)
+        end
+    end
+    local warning={}
+    for j=1,32 do
+        warning[j]=part(world,C(-5.3,.043,0)*A(0,j*pi/16,0)*C(0,0,2.69),V(.48,.032,.097),hot,true)
+    end
+    local plume=trail(world,part,53,66,9,.42,ice,fist)
+    local core=part(world,C(),V(1,1,1),ice,true,Enum.PartType.Ball)
+    local ring={}
+    for i=1,36 do ring[i]=part(world,C(),V(.1,.1,.1),i%2==0 and ice or gold,true) end
+    return function(f)
+        local t=clock(f)
+        local base=head(f)
+        local open=M.beat(t,7,25)-M.beat(t,32,39)+.48*(M.beat(t,66,75)-M.beat(t,79,96))
+        local pulse=M.beat(t,9,21)-M.beat(t,37,42)
+        place(face,base)
+        place(jaw,base*C(.84,-.79,0)*A(0,0,open*.77+.025))
+        for _,e in eyes do e.Color=Color3.fromHex(ice):Lerp(Color3.fromHex(hot),pulse) end
+        for _,p in warning do p.Transparency=1-pulse*(.75+.23*sin(f*.78)) end
+        local anchor=base*V(1.21,.14,0)
+        for i,seg in spine do
+            local lag=t*.128-i*.43
+            local pitch=.45*sin(lag)+.11*math.cos(i*.33)
+            -- Lift the neck progressively as the bite approaches the deck.
+            pitch=math.max(pitch,math.clamp((2.23-anchor.Y)*.63,-.56,.44))
+            local cf=A(0,.28*sin(lag*.67),pitch)
+            place(seg,C(anchor)*cf*C(.71,0,0))
+            anchor+=cf.XVector*1.42
+        end
+        plume(f)
+        local q=math.clamp((f-66)/13,0,1)
+        local size=(M.beat(f,43,61)-M.beat(f,68,74))*(1+.12*sin(f))
+        core.CFrame=C(fist(f))
+        core.Size=V(1,1,1)*math.max(.01,size)
+        core.Transparency=1-.66*size
+        for i,p in ring do
+            local r=.54+4.64*(1-(1-q)^2)
+            p.Size=V(.12,.14,r*.163)
+            p.CFrame=C(mark)*A(0,.54,0)*A(i*pi/18+q,0,0)*C(0,r,0)
+            p.Transparency=(f&lt;66 and 1 or q)
+        end
+    end
+end
+return {name=&quot;LEVIATHAN&quot;,caption=&quot;Bait  /  Evade  /  Break&quot;,length=130,poses={22,27,40,54,66,71,81,93,119},
+    color=&quot;66fff0&quot;,angle=.34,width=17,hit=66,setup=setup,sample=sample,head=head,impact=function() return mark end}
+</ProtectedString></Properties></Item> <Item class='ModuleScript' referent='Motion'><Properties><string name='Name'>Motion</string><ProtectedString name='Source'>local M={}
+local V=Vector3.new
+function M.ease(x)
+    x=math.clamp(x,0,1)
+    return x*x*(3-2*x)
+end
+function M.beat(t,a,b) return M.ease((t-a)/(b-a)) end
+function M.keys(t,keys)
+    if t&lt;=keys[1][1] then return keys[1][2] end
+    for i=2,#keys do
+        local l,r=keys[i-1],keys[i]
+        if t&lt;=r[1] then
+            return l[2]+(r[2]-l[2])*M.beat(t,l[1],r[1])
+        end
+    end
+    return keys[#keys][2]
+end
+function M.stance(f,x,yaw)
+    return {f=f,x=x,yaw=yaw or 0,h=2.12,lean=-8,
+        R=V(.63,0,.46),L=V(-.69,0,-.46),
+        RH=V(.87,-.94,.19),LH=V(1.32,.12,-.05)}
+end
+return M
+</ProtectedString></Properties></Item> <Item class='ModuleScript' referent='Streak'><Properties><string name='Name'>Streak</string><ProtectedString name='Source'>-- A deterministic shutter trail. Re-sampling the last few frames works even when seeking backwards.
+local V,C=Vector3.new,CFrame.new
+return function(world,part,t0,t1,span,width,color,point)
+    local pieces={}
+    for j=1,12 do
+        local p=part(world,C(),V(.05,.05,.05),j&lt;=3 and &quot;fff7ce&quot; or color,true)
+        p.Transparency=1
+        pieces[j]=p
+    end
+    return function(f)
+        local prev
+        for j,p in pieces do
+            p.Transparency=1
+            if f&gt;=t0 and f&lt;t1+span then
+                prev=prev or point(math.min(t1,f))
+                local t=math.clamp(f-j*span/12,t0,t1)
+                local to=point(t)
+                local d=(prev-to).Magnitude
+                if d&gt;.008 then
+                    local w=width*(1-j/13)
+                    p.Size=V(w,w*.75,d+w*.24)
+                    p.CFrame=CFrame.lookAt((prev+to)*.5,to)
+                    p.Transparency=.08+.72*(j/12)^2
+                end
+                prev=to
+            end
+        end
+    end
+end
+</ProtectedString></Properties></Item> <Item class='ModuleScript' referent='Vault'><Properties><string name='Name'>Vault</string><ProtectedString name='Source'>-- Run up the left roof. Five support frames, then a foot swings under the hips.
+local M=require(script.Parent.Motion)
+local V,pi,sin=Vector3.new,math.pi,math.sin
+local function stride(f,shift,sign)
+    local u=(f+shift)%18
+    local x=.58-u*.235
+    local y=0
+    if u&gt;5 then
+        local a=(u-5)/13
+        x=x+4.23*M.ease(a)-.62*sin(a*2*pi)
+        y=sin(pi*a)^2
+    end
+    return V(x,y,sign*.44)
+end
+local function sprint(f)
+    local s=M.stance(f,-5.6+(f-36)*.235)
+    local a=sin(pi*f/9+.6)
+    s.lean=-18-3*a
+    s.h=2.12-.128*sin(pi*f/4.5)
+    s.R,s.L=stride(f,0,1),stride(f,9,-1)
+    s.RH=V(-a*1.32,-1.15+.69*math.abs(a),.14)
+    s.LH=V(a*1.32,-1.15+.69*math.abs(a),-.14)
+    s.twist=18*a
+    return s
+end
+local function sample(f)
+    local s=sprint(math.min(f,36))
+    local coil=M.beat(f,36,41)
+    local push=M.beat(f,41,46)
+    local air=math.clamp((f-46)/35,0,1)
+    local tuck=M.beat(f,47,56)-M.beat(f,68,80)
+    local land=M.beat(f,74,81)
+    local down=M.beat(f,81,85)-M.beat(f,88,104)
+    local settle=M.beat(f,81,101)
+    local d=1.32*M.beat(f,36,46)
+    s.x+=d+9.42*air+.55*settle
+    s.h+=-.53*coil+.53*push+4*4.45*air*(1-air)-.58*down
+    s.lean+=-21*coil+39*push-27*tuck-32*down-8*land
+    s.spin=-360*M.beat(f,48,79)
+    s.twist*=1-coil
+    s.wind=-.6*tuck+.74*down
+    local function foot(leg,sign)
+        local p=leg-V(d,0,0)
+        if sign&lt;0 then p=p:Lerp(V(-.35,.05,-.50),coil) end
+        p=p:Lerp(V(sign*.36,1.15,sign*.56),tuck)
+        local go=M.beat(f,67,81)
+        return p:Lerp(V((sign&gt;0 and .93 or -.39)-.55*settle,0,sign*.51),go)
+    end
+    s.R,s.L=foot(s.R,1),foot(s.L,-1)
+    local lift=V(0,4*4.45*air*(1-air),0)
+    s.R+=lift s.L+=lift
+    s.RToe,s.LToe=-38*tuck,-53*tuck
+    for _,sign in {-1,1} do
+        local k=sign==1 and &quot;RH&quot; or &quot;LH&quot;
+        local a=s[k]:Lerp(V(-1.45,-.74,sign*.22),coil)
+        a=a:Lerp(V(.73,1.39,sign*.25),push)
+        a=a:Lerp(V(.83,-1.13,sign*.27),M.beat(f,46,56))
+        a=a:Lerp(V(1.32,-.36,sign*.61),M.beat(f,68,78))
+        a=a:Lerp(V(-1.48,-.82,sign*.32),M.beat(f,80,86))
+        s[k]=a:Lerp(V(.26,-1.53,sign*.1),M.beat(f,87,104))
+    end
+    return {s},V(s.x+1.15,3.03+1.48*math.sin(air*pi),0),13.9
+end
+return {name=&quot;SKYLINE&quot;,caption=&quot;Run  /  Tuck  /  Stick&quot;,length=113,poses={38,46,63,81,85},sample=sample,color=&quot;42ecff&quot;,hit=81}
+</ProtectedString></Properties></Item> <Item class='ModuleScript' referent='Volley'><Properties><string name='Name'>Volley</string><ProtectedString name='Source'>local M=require(script.Parent.Motion)
+local Actor=require(script.Parent.Actor)
+local trail=require(script.Parent.Streak)
+local V,C,A=Vector3.new,CFrame.new,CFrame.Angles
+local function sample(f)
+    local t=f-math.clamp(f-42,0,2)
+    local function k(keys) return M.keys(t,keys) end
+    local up=math.clamp((t-23)/39,0,1)
+    local travel=M.beat(t,24,62)
+    local flight=4*2.32*up*(1-up)
+    local s=M.stance(t,3.2-1.58*travel)
+    s.h=k({{0,2.14},{16,1.62},{23,2.18},{48,2.08},{62,1.95},{67,1.62},{83,1.98},{101,2.11}})
+    s.lean=k({{0,-4},{15,-24},{24,13},{32,7},{43,0},{53,6},{62,-14},{67,-34},{87,5}})
+    s.nod=k({{0,14},{21,27},{39,-18},{57,-12},{69,5},{89,-6}})
+    s.spin=k({{20,0},{34,40},{42,84},{49,93},{62,0}})
+    s.twist=12-30*M.beat(t,22,44)+25*M.beat(t,52,79)
+    s.wind=math.sin(t*.15)*.32
+    -- The left knee leads. The right leg passes it and whips over the shoulders.
+    s.L=k({{0,V(-.60,0,-.46)},{14,V(-.60,0,-.46)},{24,V(1.38,1.35,-.59)},
+        {33,V(1.95,1.70,-.52)},{42,V(-.44,.27,-.60)},{50,V(-.62,.65,-.52)},{62,V(-.72,0,-.48)}})
+    s.R=k({{0,V(.65,0,.49)},{22,V(.65,0,.49)},{32,V(-.67,.29,.52)},
+        {37,V(1.12,.82,.54)},{42,V(2.26,1.84,.52)},{47,V(1.24,2.86,.68)},
+        {54,V(.84,1.53,.56)},{62,V(.76,0,.5)}})
+    s.RToe=k({{23,0},{32,-38},{42,49},{46,72},{61,0}})
+    s.LToe=k({{15,0},{32,28},{45,-33},{61,0}})
+    s.RH=k({{0,V(.65,-1.48,.24)},{17,V(1.26,-.56,.33)},{28,V(-.88,.54,.82)},
+        {43,V(-.68,-1.45,.63)},{57,V(-.49,-1.48,.39)},{68,V(1.26,-.59,.38)},{92,V(.1,-1.61,.24)}})
+    s.LH=k({{0,V(.85,-1.1,-.29)},{18,V(-1.31,-.68,-.34)},{31,V(1.02,.6,-.69)},
+        {42,V(1.01,-.87,-.83)},{56,V(-.55,-1.48,-.42)},{67,V(1.39,-.56,-.33)},{91,V(.46,-1.54,-.19)}})
+    s.h+=flight
+    s.R+=V(0,flight,0) s.L+=V(0,flight,0)
+    local follow=M.beat(f,46,65)
+    return {s},V(s.x+1.55-7.28*follow,3.17+.52*flight,.15),10.8+.6*follow
+end
+local foot=Actor.solve(sample(42)[1]).RBoot
+local hit=foot*V(1.255,-.045,0)
+local net=V(-10.8,3.94,-1)
+local function ball(f)
+    if f&lt;42 then
+        local t=(42-f)/42
+        return hit+V(t*8.3,t*8.5-t*t*10.4,t*2)
+    end
+    if f&lt;=44 then return hit end
+    if f&lt;=59 then
+        local u=(f-44)/15
+        return hit:Lerp(net,u)+V(0,2.86*u*(1-u),0)
+    end
+    local v=math.min((f-59)/16,1)
+    local b=math.clamp((f-75)/15,0,1)
+    return net+V(1.42*v+1.5*b,-3.34*v*v+2.68*b*(1-b),.9*v)
+end
+local function setup(world,part)
+    for i=-11,11 do
+        part(world,C(2*i,.003,0),V(1.997,.012,10.6),i%2==0 and &quot;127768&quot; or &quot;157f70&quot;)
+    end
+    for _,z in {-4,4} do
+        part(world,C(-10,3.1,z),V(.19,6.2,.19),&quot;dfffff&quot;,true)
+        part(world,C(-6,.018,z),V(8,.02,.09),&quot;edfff4&quot;)
+    end
+    part(world,C(-2,.018,0),V(.10,.02,8),&quot;edfff4&quot;)
+    part(world,C(-10,6.2,0),V(.2,.2,8.20),&quot;dfffff&quot;,true)
+    for j=0,12 do
+        local y=j*.5
+        part(world,C(-11.4,y,0),V(.032,.032,8),&quot;95cdce&quot;).Transparency=.43
+        for _,z in {-4,4} do
+            part(world,C(-10.70,y,z),V(1.4,.033,.033),&quot;95cdce&quot;).Transparency=.43
+        end
+    end
+    for j=-8,8 do
+        part(world,C(-11.4,3,j*.5),V(.03,6,.03),&quot;95cdce&quot;).Transparency=.45
+    end
+    local body=part(world,C(),V(1.20,1.20,1.20),&quot;eaffff&quot;,false,Enum.PartType.Ball)
+    body.Name=&quot;MatchBall&quot;
+    local patches={}
+    for j=0,5 do
+        local cf=(j&lt;4 and A(0,j*math.pi/2,0) or A(0,0,j==4 and 1.57 or -1.57))*C(.572,0,0)
+        table.insert(patches,{part(world,C(),V(.072,.42,.42),&quot;172147&quot;,false,Enum.PartType.Cylinder),cf})
+    end
+    local tail=trail(world,part,44,59,5,.51,&quot;3cf9ff&quot;,ball)
+    local swing=trail(world,part,36,42,6,.23,&quot;afff49&quot;,function(t)
+        return Actor.solve(sample(t)[1]).RBoot*V(.61,0,0)
+    end)
+    local shadow=part(world,C(),V(.02,1.17,1.17),&quot;073448&quot;,false,Enum.PartType.Cylinder)
+    return function(f)
+        local x=ball(f)
+        local rot=f*.115+math.clamp(f-44,0,15)*.33
+        body.CFrame=C(x)*A(.28,rot*.74,rot)
+        for _,b in patches do b[1].CFrame=body.CFrame*b[2] end
+        shadow.CFrame=C(x.X,.025,x.Z)*A(0,0,math.pi/2)
+        shadow.Transparency=math.clamp(x.Y*.09,.18,.93)
+        tail(f) swing(f)
+    end
+end
+return {name=&quot;OVERHEAD&quot;,caption=&quot;Track  /  Scissor  /  Strike&quot;,length=105,poses={16,23,33,42,49,59,69,84},
+    setup=setup,sample=sample,angle=.29,width=17,hit=42,color=&quot;aeff4c&quot;,ball=ball,impact=function() return hit end}
+</ProtectedString></Properties></Item></Item>
+<Item class="ServerScriptService" referent="Server"><Properties><string name="Name">ServerScriptService</string></Properties><Item class='Script' referent='Stage'><Properties><string name='Name'>Stage</string><ProtectedString name='Source'>-- Dedicated display place only. No character or inventory is required.
+game:GetService(&quot;Players&quot;).CharacterAutoLoads = false
+</ProtectedString></Properties></Item></Item>
+<Item class="StarterPlayer" referent="PlayerService"><Properties><string name="Name">StarterPlayer</string></Properties>
+<Item class="StarterPlayerScripts" referent="Client"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class='LocalScript' referent='Director'><Properties><string name='Name'>Director</string><ProtectedString name='Source'>local R=game:GetService(&quot;ReplicatedStorage&quot;)
+local Actor=require(R:WaitForChild(&quot;Actor&quot;))
+local Arena=require(R:WaitForChild(&quot;Arena&quot;))
+local V,C,hex=Vector3.new,CFrame.new,Color3.fromHex
+local list={&quot;Vault&quot;,&quot;Counter&quot;,&quot;Volley&quot;,&quot;Leviathan&quot;}
+local shots={}
+for _,name in list do table.insert(shots,require(R:WaitForChild(name))) end
+local gui=Instance.new(&quot;ScreenGui&quot;)
+gui.Name=&quot;Kinetic&quot;
+gui.ResetOnSpawn=false
+gui.Parent=game.Players.LocalPlayer:WaitForChild(&quot;PlayerGui&quot;)
+local function button(parent,x,w,label,fn)
+    local b=Instance.new(&quot;TextButton&quot;)
+    b.Size=UDim2.fromOffset(w,42)
+    b.Position=UDim2.fromOffset(x,0)
+    b.BackgroundColor3=hex(&quot;15162d&quot;)
+    b.TextColor3=hex(&quot;f3f5ff&quot;)
+    b.Font,b.TextSize=Enum.Font.GothamBold,15
+    b.Text=label
+    b.AutoButtonColor=true
+    Instance.new(&quot;UICorner&quot;,b).CornerRadius=UDim.new(0,8)
+    b.Parent=parent
+    b.Activated:Connect(fn)
+    return b
+end
+local frame=Instance.new(&quot;Frame&quot;)
+frame.Size=UDim2.fromOffset(592,42)
+frame.AnchorPoint=Vector2.new(.5,1)
+frame.Position=UDim2.new(.5,0,1,-14)
+frame.BackgroundTransparency=1
+frame.Parent=gui
+local scale=Instance.new(&quot;UIScale&quot;,frame)
+local title=Instance.new(&quot;TextLabel&quot;)
+title.Position=UDim2.new(.045,0,.055,0)
+title.Size=UDim2.new(.6,0,.052,0)
+title.TextXAlignment=Enum.TextXAlignment.Left
+title.TextColor3=hex(&quot;ffffff&quot;)
+title.TextStrokeTransparency=.68
+title.BackgroundTransparency=1
+title.Font=Enum.Font.GothamBlack
+title.TextScaled=true
+title.Parent=gui
+local lim=Instance.new(&quot;UITextSizeConstraint&quot;,title)
+lim.MaxTextSize=28
+local subtitle=title:Clone()
+subtitle.Size=UDim2.new(.5,0,.033,0)
+subtitle.Position=UDim2.new(.045,0,.112,0)
+subtitle.Font=Enum.Font.GothamBold
+subtitle:FindFirstChildOfClass(&quot;UITextSizeConstraint&quot;).MaxTextSize=15
+subtitle.Parent=gui
+local shot,world,actors,paint,index,f,paused
+local view,speed,cycle=1,1,true
+local function choose(i)
+    if world then world:Destroy() end
+    world=Instance.new(&quot;Folder&quot;)
+    world.Name=&quot;KineticStage&quot;
+    world.Parent=workspace
+    index=(i-1)%#shots+1
+    shot=shots[index]
+    f,paused=0,false
+    actors={}
+    for j=1,shot.count or 1 do actors[j]=Actor.new(world,j==2) end
+    paint=Arena.make(world,index,shot)
+    title.Text=string.format(&quot;%02d   /   %s&quot;,index,shot.name)
+    subtitle.Text=shot.caption
+    subtitle.TextColor3=hex(shot.color)
+    gui:SetAttribute(&quot;Shot&quot;,index)
+end
+local function control(cmd,x)
+    if cmd==&quot;Shot&quot; then choose(x)
+    elseif cmd==&quot;Frame&quot; then f=x%shot.length paused=true
+    elseif cmd==&quot;Play&quot; then f=x or 0 paused=false
+    elseif cmd==&quot;HUD&quot; then gui.Enabled=x
+    elseif cmd==&quot;View&quot; then view=x or view%4+1
+    elseif cmd==&quot;Speed&quot; then speed=x or (speed==1 and .25 or 1)
+    elseif cmd==&quot;Auto&quot; then cycle=not cycle
+    elseif cmd==&quot;Pause&quot; then paused=not paused
+    elseif cmd==&quot;Pose&quot; then
+        paused=true
+        for _,t in shot.poses do if f&lt;t-.001 then f=t return end end
+        f=shot.poses[1]
+    end
+end
+local ev=Instance.new(&quot;BindableEvent&quot;)
+ev.Name=&quot;Control&quot;
+ev.Parent=gui
+ev.Event:Connect(control)
+button(frame,0,58,&quot;Prev&quot;,function() choose(index-1) end)
+local pause=button(frame,64,74,&quot;Pause&quot;,function() control(&quot;Pause&quot;) end)
+button(frame,144,58,&quot;Next&quot;,function() choose(index+1) end)
+local rate=button(frame,208,68,&quot;1x&quot;,function() control(&quot;Speed&quot;) end)
+local angle=button(frame,282,80,&quot;Hero&quot;,function() control(&quot;View&quot;) end)
+local loop=button(frame,368,76,&quot;Cycle&quot;,function() control(&quot;Auto&quot;) end)
+button(frame,450,75,&quot;Pose&quot;,function() control(&quot;Pose&quot;) end)
+local number=button(frame,531,61,&quot;000&quot;,function() control(&quot;Play&quot;,0) end)
+local line=Instance.new(&quot;Frame&quot;,frame)
+line.Position=UDim2.fromOffset(2,-7)
+line.BorderSizePixel=0
+choose(1)
+game:GetService(&quot;RunService&quot;).PreRender:Connect(function(dt)
+    if not paused then
+        f+=dt*30*speed
+        if f&gt;=shot.length then choose(cycle and index+1 or index) end
+    end
+    local states,focus,height=shot.sample(f)
+    local poses={}
+    for i,s in states do poses[i]=actors[i](s) end
+    paint(f,states,poses)
+    local cam=workspace.CurrentCamera
+    local w,h=cam.ViewportSize.X,cam.ViewportSize.Y
+    local a=({shot.angle or .26,0,1.45,f/shot.length*6.283})[view]
+    local dir=V(math.sin(a),view==4 and .47 or .135,math.cos(a)).Unit
+    local span=math.max(height,(shot.width or 17)*h/math.max(1,w))
+    cam.CameraType,cam.FieldOfView=Enum.CameraType.Scriptable,34
+    cam.CFrame=CFrame.lookAt(focus+dir*(span/(2*math.tan(math.rad(17)))),focus)
+    cam.Focus=C(focus)
+    scale.Scale=math.clamp(math.min((w-24)/592,h/460),.45,1.13)
+    pause.Text=paused and &quot;Play&quot; or &quot;Pause&quot;
+    number.Text=string.format(&quot;%03d&quot;,math.floor(f))
+    number.TextColor3=subtitle.TextColor3
+    rate.Text=speed==1 and &quot;1x&quot; or &quot;0.25x&quot;
+    angle.Text=({&quot;Hero&quot;,&quot;Side&quot;,&quot;Front&quot;,&quot;Orbit&quot;})[view]
+    loop.Text=cycle and &quot;Cycle&quot; or &quot;Repeat&quot;
+    line.Size=UDim2.fromOffset(588*f/shot.length,3)
+    line.BackgroundColor3=subtitle.TextColor3
+    gui:SetAttribute(&quot;Frame&quot;,f)
+end)
+</ProtectedString></Properties></Item></Item>
+</Item>
+</roblox>

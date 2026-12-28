@@ -2,6 +2,7 @@
 
 | Start here | Open in Studio | Learn the workflow |
 | --- | --- | --- |
+| **Kinetic** · four animation challenges | [Kinetic.rbxlx](kinetic/Kinetic.rbxlx) | [100 video studies and Studio checks](kinetic/README.md) · [Watch the reel](kinetic/media/reel.gif) |
 | **Sable** · three connected sword attacks | [Sable.rbxlx](animation/Sable.rbxlx) | [Animation guide](animation/README.md) · [Editable Blender scene](animation/Sable.blend) |
 | **Supernova** · eight original spells | [Supernova.rbxlx](Supernova.rbxlx) | [VFX guide](docs/studio.md) · [13 video studies](docs/studies.md) |
 
