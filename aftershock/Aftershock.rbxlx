@@ -1,0 +1,1037 @@
+<roblox version="4">
+<External>null</External><External>nil</External>
+<Item class="Workspace" referent="World"><Properties><string name="Name">Workspace</string></Properties></Item>
+<Item class="ReplicatedStorage" referent="Shared"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class='ModuleScript' referent='Ink'><Properties><string name='Name'>Ink</string><ProtectedString name='Source'>-- Rendering primitives in cast-local coordinates. One anchored pivot per moving layer.
+local Ink = {}
+Ink.__index = Ink
+local Layer = {}
+Layer.__index = Layer
+local V, C, A = Vector3.new, CFrame.new, CFrame.Angles
+local X,Y,Z = Vector3.xAxis, Vector3.yAxis, Vector3.zAxis
+local tau = 2*math.pi
+local function saturate(t) return math.clamp(t,0,1) end
+local function smooth(t) t=saturate(t) return t*t*(3-2*t) end
+Ink.smooth = smooth
+local fade = {}
+for i=0,64 do fade[i]=NumberSequence.new(i/64) end
+
+function Ink.new(name, origin, parent, seed, lite)
+    local folder=Instance.new(&quot;Folder&quot;)
+    folder.Name=name
+    return setmetatable({folder=folder, parent=parent, origin=origin, layers={}, lite=lite, rate=1,
+        rng=Random.new(seed or 719), time=-1},Ink)
+end
+
+-- Pose returns a local CFrame, an optional scale, and an optional opacity.
+function Ink:layer(name, pose, start, finish, attack, tail)
+    local p=Instance.new(&quot;Part&quot;)
+    p.Name=name
+    p.Size=V(.06,.06,.06)
+    p.Anchored=true
+    p.CastShadow,p.CanCollide,p.CanTouch,p.CanQuery=false,false,false,false
+    p.Transparency=1
+    local l=setmetatable({p=p, lite=self.lite, pose=pose, start=start or 0, finish=finish or 3.55,
+        attack=attack or .22, tail=tail or .48, beams={}, halos={}, lights={}, particles={},
+        size=1, opacity=-1},Layer)
+    table.insert(self.layers,l)
+    return l
+end
+
+-- The two optional tangent vectors run along the path and include handle length.
+function Layer:stroke(a,b,w0,w1,color,power,alpha,t0,t1,segments)
+    local p,q=Instance.new(&quot;Attachment&quot;),Instance.new(&quot;Attachment&quot;)
+    p.Position,q.Position=a,b
+    p.Parent,q.Parent=self.p,self.p
+    local beam=Instance.new(&quot;Beam&quot;)
+    beam.Attachment0,beam.Attachment1=p,q
+    beam.Width0,beam.Width1=w0,w1
+    local c0,c1=0,0
+    if t0 and t0.Magnitude&gt;1e-5 then p.Axis=t0.Unit c0=t0.Magnitude end
+    if t1 and t1.Magnitude&gt;1e-5 then q.Axis=t1.Unit c1=t1.Magnitude end
+    beam.CurveSize0,beam.CurveSize1=c0,c1
+    beam.FaceCamera=true
+    beam.Segments=segments or (t0 and 14 or 1)
+    if self.lite then beam.Segments=math.max(1,math.ceil(beam.Segments*.55)) end
+    beam.LightInfluence=0
+    beam.LightEmission=(power==0) and 0 or 1
+    beam.Brightness=power or 2
+    beam.Color=typeof(color)==&quot;ColorSequence&quot; and color or ColorSequence.new(color)
+    beam.Parent=self.p
+    table.insert(self.beams,{beam,p,q,a,b,w0,w1,c0,c1,alpha or 1})
+    return beam
+end
+
+function Layer:arc(frame,radius,angle,span,w0,w1,color,power,alpha,rise,delta)
+    local n=math.max(1,math.ceil(math.abs(span)/(math.pi*.52)))
+    local da=span/n
+    local handle=4/3*math.tan(da/4)
+    local function sample(f)
+        local angle=angle+span*f
+        local r=radius+(delta or 0)*f
+        local dir=V(math.cos(angle),math.sin(angle),0)
+        local point=frame*(dir*r+Z*((rise or 0)*f))
+        local tan=V(-dir.Y,dir.X,0)*r*handle+(dir*(delta or 0)+Z*(rise or 0))/(3*n)
+        return point,frame:VectorToWorldSpace(tan),w0+(w1-w0)*f
+    end
+    local a,ta,wa=sample(0)
+    for i=1,n do
+        local b,tb,wb=sample(i/n)
+        self:stroke(a,b,wa,wb,color,power,alpha,ta,tb,math.max(4,math.ceil(math.abs(da)*10)))
+        a,ta,wa=b,tb,wb
+    end
+end
+
+function Layer:ring(cf,r,w,col,power,alpha)
+    self:arc(cf,r,0,tau,w,w,col,power,alpha)
+end
+
+-- A four-point glint has concave sides and a thin diffraction line.
+function Layer:star(cf,r,col,power,aspect)
+    for j=0,3 do
+        local rot=cf*A(0,0,j*math.pi/2)
+        local d=r*(j%2==0 and (aspect or .72) or 1)
+        self:stroke(cf.Position,rot*(X*d),r*.22,0,col,power or 4,1,rot.RightVector*d*.09,rot.RightVector*d*.7,10)
+        if not self.lite then self:stroke(cf.Position,rot*(X*d*1.52),r*.029,0,col,power or 4,.9) end
+    end
+end
+
+function Layer:halo(pos,diameter,color,opacity)
+    local att=Instance.new(&quot;Attachment&quot;)
+    att.Position,att.Parent=pos,self.p
+    local gui=Instance.new(&quot;BillboardGui&quot;)
+    gui.Size=UDim2.fromScale(diameter,diameter)
+    gui.LightInfluence=0
+    gui.Brightness=1.6
+    gui.Parent=att
+    local glow=Instance.new(&quot;ImageLabel&quot;)
+    glow.Size=UDim2.fromScale(1,1)
+    glow.BackgroundTransparency=1
+    glow.Image=&quot;rbxasset://textures/glow.png&quot;
+    glow.ImageColor3=color
+    glow.Parent=gui
+    table.insert(self.halos,{gui,att,pos,diameter,glow,opacity or .68})
+end
+
+function Layer:light(color,brightness,range)
+    local l=Instance.new(&quot;PointLight&quot;)
+    l.Color,l.Range,l.Parent=color,range,self.p
+    table.insert(self.lights,{l,brightness})
+end
+
+function Layer:ball(diameter,color,opacity,material)
+    self.p.Shape=Enum.PartType.Ball
+    self.p.Material=material or Enum.Material.Neon
+    self.p.Size=V(1,1,1)*diameter
+    self.p.Color=color
+    self.sphere,self.cover=diameter,opacity or 1
+end
+
+-- Burst once on entering the layer. The timeline and root own its entire lifetime.
+function Layer:burst(texture,col,count,diameter,speed,life,emission,opacity,spread,gravity)
+    local emitter=Instance.new(&quot;ParticleEmitter&quot;)
+    emitter.Enabled=false
+    emitter.Texture=&quot;rbxasset://textures/particles/&quot;..texture..&quot;.dds&quot;
+    emitter.LightEmission,emitter.LightInfluence=emission,0
+    emitter.Brightness=1.8
+    emitter.Lifetime=NumberRange.new(life*.58,life)
+    emitter.Speed=NumberRange.new(speed*.25,speed)
+    emitter.Acceleration=Y*gravity
+    emitter.Drag=1.6
+    emitter.SpreadAngle=Vector2.new(spread,spread)
+    emitter.Rotation=NumberRange.new(-180,180)
+    emitter.RotSpeed=NumberRange.new(-60,60)
+    emitter.Color=ColorSequence.new(col)
+    local S=NumberSequenceKeypoint.new
+    emitter.Transparency=NumberSequence.new({S(0,1-opacity*.76),S(.18,1-opacity),S(.72,1-opacity*.4),S(1,1)})
+    emitter.Size=NumberSequence.new({S(0,diameter*.3),S(.17,diameter),S(1,diameter*.2)})
+    emitter.Parent=self.p
+    table.insert(self.particles,{emitter,self.lite and math.ceil(count*.39) or count})
+end
+
+function Layer:paint(scale,opacity)
+    scale=math.max(.001,scale)
+    local resize=math.abs(scale-self.size)&gt;.0005
+    local level=math.round(saturate(opacity)*64)
+    local recolor=level~=self.opacity
+    if resize or recolor then
+        for _,b in self.beams do
+            if resize then
+                b[2].Position,b[3].Position=b[4]*scale,b[5]*scale
+                b[1].Width0,b[1].Width1=b[6]*scale,b[7]*scale
+                b[1].CurveSize0,b[1].CurveSize1=b[8]*scale,b[9]*scale
+            end
+            if recolor then b[1].Transparency=fade[64-math.round(level*b[10])] end
+        end
+        for _,h in self.halos do
+            h[1].Size=UDim2.fromScale(h[4]*scale,h[4]*scale)
+            h[2].Position=h[3]*scale
+            h[5].ImageTransparency=1-level*h[6]/64
+        end
+        for _,l in self.lights do l[1].Brightness=l[2]*level/64 end
+        if self.sphere then
+            self.p.Size=V(1,1,1)*self.sphere*scale
+            self.p.Transparency=1-level*self.cover/64
+        end
+        self.size,self.opacity=scale,level
+    end
+end
+
+function Ink:setRate(rate)
+    if self.rate==rate then return end
+    self.rate=math.clamp(rate,0,1)
+    for _,l in self.layers do
+        for _,b in l.particles do b[1].TimeScale=self.rate end
+    end
+end
+
+function Ink:seek(t)
+    assert(not self.dead,&quot;Cast was destroyed&quot;)
+    if not self.folder.Parent then self.folder.Parent=self.parent end
+    for _,l in self.layers do
+        local u=t-l.start
+        -- A short flash that fell between adjacent frames still gets one sample.
+        local crossed=self.time&gt;=0 and self.time&lt;l.start and t&gt;=l.finish
+            and l.finish-l.start&lt;.08 and t-self.time&lt;=.25
+        if (u&gt;=0 and t&lt;l.finish) or crossed then
+            local cf,size,opacity=l.pose(t,u)
+            l.p.CFrame=self.origin*cf
+            local fadeIn=l.attack&gt;0 and smooth(u/l.attack) or 1
+            local fadeOut=l.tail&gt;0 and smooth((l.finish-t)/l.tail) or 1
+            l:paint(size or 1,fadeIn*fadeOut*(opacity or 1))
+            if not l.p.Parent or self.time&gt;t then
+                l.p.Parent=self.folder
+                for _,b in l.particles do
+                    b[1]:Clear()
+                    -- A hard seek is a pose preview, never re-fire an old burst.
+                    if u&lt;.125 or (self.time&gt;=0 and t-self.time&lt;=.25 and t&gt;self.time) then
+                        b[1]:Emit(b[2])
+                    end
+                end
+            end
+        elseif l.p.Parent then
+            for _,b in l.particles do b[1]:Clear() end
+            l.p.Parent=nil
+        end
+    end
+    self.time=t
+end
+
+function Ink:destroy()
+    if self.dead then return end
+    self.dead=true
+    for _,l in self.layers do l.p:Destroy() end
+    self.folder:Destroy()
+    table.clear(self.layers)
+end
+
+return Ink
+</ProtectedString></Properties></Item> <Item class='ModuleScript' referent='Daybreak'><Properties><string name='Name'>Daybreak</string><ProtectedString name='Source'>-- 100 · An eclipse opens two fans of moving blades. No external mesh or texture IDs.
+local F=require(script.Parent.Forge)
+local V,C,A,rgb=Vector3.new,CFrame.new,CFrame.Angles,Color3.fromRGB
+local X,Y,Z,O=Vector3.xAxis,Vector3.yAxis,Vector3.zAxis,Vector3.zero
+local lavender,indigo,rose,ivory,gold=rgb(135,94,255),rgb(42,22,102),rgb(255,84,172),rgb(255,247,220),rgb(255,159,46)
+local function height(t)
+    return 2.2+6.05*F.smooth(t/1.16)+.33*math.sin(t*3)-4*F.smooth((t-3.63)/.83)
+end
+local function axis(t)
+    return C(0,height(t),0),(.08+.92*F.ease(t/1.27))*(1-.96*F.smooth((t-3.64)/.67))
+end
+local function daybreak(fx)
+    local rng=fx.rng
+    local moon=fx:layer(&quot;Umbra&quot;,axis,0,4.31,.17,.31)
+    moon:ball(4.56,rgb(10,5,23),1,Enum.Material.Neon)
+    local halo=fx:layer(&quot;Limb&quot;,function(t)
+        local cf,k=axis(t)
+        return cf*F.roll(1.27*t),k
+    end,0,4.34,.21,.5)
+    halo:ring(C(),2.43,.24,lavender,2.46)
+    halo:ring(C(),2.62,.064,ivory,2.78)
+    for i=1,5 do
+        local a=i*F.tau/5
+        halo:arc(C(),2.53,a,.91,.32,0,i%2==0 and gold or rose,2.36)
+        halo:arc(C(),2.74,a+.22,.73,.14,0,ivory,2.86)
+    end
+    local seal=fx:layer(&quot;Day star&quot;,axis,.82,4.19,.21,.44)
+    seal:star(C(0,0,2.42),1.38,ivory,2.98,.49)
+    seal:ring(C(0,0,2.42),.58,.056,gold,2.41)
+    for _,s in {-1,1} do
+        seal:stroke(Y*s*2.88,Y*s*6.42,.34,0,gold,2.73)
+        seal:star(C(0,s*5.24,0),.69,ivory,2.45)
+        for _,k in {-1,1} do
+            seal:stroke(V(.89*k,3.47*s,0),Y*s*5.31,.098,.015,gold,2.32)
+        end
+    end
+    local clock=fx:layer(&quot;Orrery&quot;,function(t,u)
+        return C(0,height(t),-.83)*F.roll(.47*u),.21+.79*F.ease(u/1.18)
+    end,.28,4.25,.19,.53)
+    clock:ring(C(),3.53,.051,gold,2.63)
+    clock:ring(C(),4.07,.087,lavender,1.67)
+    for j=1,32 do
+        local cf=F.roll(j*F.tau/32)
+        clock:stroke(cf*X*3.21,cf*X*(j%4==0 and 4.72 or 3.57),.093,0,ivory,2.56)
+        if j%4==0 then
+            clock:star(cf*C(4.07,0,0),.38,gold,2.43,1.96)
+            clock:arc(cf,4.42,.04,.63,.082,.017,ivory,2.19)
+        end
+    end
+    local n=fx.lite and 7 or 11
+    for _,side in {-1,1} do
+        for row=0,1 do
+            for j=0,n-1 do
+                local f=j/(n-1)
+                local start=.53+.46*f+.23*row
+                local len=(11.7+2.4*math.sin(f*3.71)-4.5*f)*(1-.34*row)
+                local width=(1.46-.64*f)*(1-.16*row)
+                local wing=fx:layer(&quot;Pinion&quot;,function(t,u)
+                    local k=F.smooth(u/.91)
+                    local release=F.smooth((t-3.21-f*.27)/.68)
+                    local angle=(1.44*(1-k)+(.79-1.49*f-.12*row)*k)
+                        +.081*math.sin(t*4-f*2.92)+.52*release
+                    local base=V(side*(2.41+1.16*k),height(t)-.75-f*.72,-1.31+row*1.47)
+                    local cf=C(base)*F.rot(side*(.56-.67*f+.16*math.cos(t*2.8+f)))*F.roll(side*angle)
+                    return cf,(.11+.89*k)*(1-.79*release)
+                end,start,4.14+.19*f,.22,.53)
+                local root=V(side*.11,0,0)
+                local p=V(side*len*.58,.28,.58)
+                local q=V(side*len,1.67+.76*(1-f),.18)
+                local tangent=V(side*len*.24,.07,.04)
+                local endT=V(side*len*.17,1.43,0)
+                local hue=row==0 and lavender or gold
+                -- Two overlapping planes with a dark gap and a gold leading edge.
+                wing:stroke(root,p,.04,width,indigo,0,.98,tangent,tangent)
+                wing:stroke(p,q,width,0,indigo,0,.98,tangent,endT)
+                wing:stroke(p+Z*.05,q,width*.69,0,hue,1.23,.89,tangent,endT)
+                wing:stroke(root,p+Y*width*.44,.055,.21,hue,1.93,.87,tangent,tangent)
+                wing:stroke(p+Y*width*.44,q,.21,0,ivory,2.47,1,tangent,endT)
+                wing:stroke(root,q,.11,.011,ivory,1.94,.91,tangent,endT)
+                wing:stroke(p-Y*width*.45,q-Y*.57,.081,0,rose,1.91,.96,tangent,endT)
+                if j%2==0 and row==0 then
+                    wing:star(C(q),.53,ivory,2.53)
+                    wing:stroke(q-Y*.49,q-Y*(1.9+f),.063,0,gold,2.75)
+                end
+                if not fx.lite then
+                    local glint=fx:layer(&quot;Tip flare&quot;,function(t)
+                        local cf,scale=wing.pose(t,t-start)
+                        return cf*C(q*scale)*F.roll(t*3)
+                    end,start+.83,start+1.51,.177,.44)
+                    glint:star(C(),.98,ivory,2.48,.52)
+                end
+            end
+        end
+    end
+    for j=1,2 do
+        local l=fx:layer(&quot;Meridian&quot;,function(t,u)
+            local a=j==1 and 1 or -1
+            return C(0,height(t),0)*F.roll(a*.39)*A(1.31,0,0)*F.roll(a*u*1.6),F.ease(u/.83)
+        end,.66,4.18,.29,.63)
+        l:ring(C(),6.46,.046,j==1 and rose or gold,1.71)
+        for i=1,3 do
+            local cf=F.roll(i*F.tau/3)
+            l:arc(cf,6.46,.13,.82,.16,0,ivory,2.24)
+            l:star(cf*C(6.46,0,0),.37,gold,2.34)
+        end
+    end
+    local floor=fx:layer(&quot;Shadow dial&quot;,function(t)
+        return C(0,.14,0)*F.flat*F.roll(-.83*t),.12+.88*F.ease(t/1.47)
+    end,.01,4.53,.23,.83)
+    floor:ring(C(),6.92,.11,lavender,2.26)
+    floor:ring(C(),6.45,.049,ivory,2.56)
+    floor:light(lavender,6.61,24)
+    floor:star(C(),4.36,rose,2.7)
+    for i=1,12 do
+        local cf=F.roll(i*math.pi/6)
+        floor:arc(cf,7.32,0,.39,.24,0,gold,2.08)
+        floor:arc(cf,6.24,0,.72,.29,0,lavender,2.47,.87,0,-1.62)
+        floor:star(cf*C(6.92,0,0),.29,ivory,2.51,2.6)
+    end
+    F.wave(fx,Y*.37,12.5,lavender,1.49,1.51)
+    F.wave(fx,V(0,8,-2),7.1,gold,1.53,1.13,C())
+    for j=1,fx.lite and 23 or 67 do
+        local x=rng:NextNumber(3.8,15.7)*(j%2==1 and -1 or 1)
+        local p=V(x,rng:NextNumber(6.3,15.9),rng:NextNumber(-3.1,3.7))
+        local start=rng:NextNumber(1.13,2.84)
+        local size=rng:NextNumber(.074,.34)
+        local l=fx:layer(&quot;Ember&quot;,function(_,u)
+            return C(p+V(math.sin(4*u+j)*.49,-3.21*u-2.02*u*u,0))*F.roll(.36*math.sin(3*u+j))
+        end,start,math.min(start+1.62,4.46),.15,.47)
+        l:stroke(-Y*size,Y*size*1.38,size*.51,0,j%3==1 and gold or rose,2.7)
+        if j%4==0 then l:star(C(),size*1.8,ivory,2.39) end
+    end
+end
+return {title=&quot;Daybreak&quot;,accent=lavender,build=daybreak,peak=2.18,focus=7.35,height=24.7,tilt=.13,bloom=.34}
+</ProtectedString></Properties></Item> <Item class='ModuleScript' referent='Faultline'><Properties><string name='Name'>Faultline</string><ProtectedString name='Source'>-- 025 · A meteor hits a marked quarry. Lift, release and settle are separate.
+local F=require(script.Parent.Forge)
+local V,C,A=Vector3.new,CFrame.new,CFrame.Angles
+local X,Y,Z,O=Vector3.xAxis,Vector3.yAxis,Vector3.zAxis,Vector3.zero
+local rgb=Color3.fromRGB
+local orange,fire,ice,white=rgb(255,95,8),rgb(255,36,9),rgb(20,200,255),F.hot
+local t0=1.14
+local function impact(fx)
+    local rng=fx.rng
+    local mark=fx:layer(&quot;Warning&quot;,function(t)
+        return C(0,.07,0)*F.rot(1.1*t)*F.flat,.27+.73*F.ease(t/.6)
+    end,0,3.97,.17,.58)
+    mark:ring(C(),4.1,.046,ice,2.16)
+    for j=1,8 do
+        local m=F.roll(j*math.pi/4)
+        mark:arc(m,4.37,0,.57,.12,0,ice,1.9)
+        for _,s in {-1,1} do mark:stroke(m*V(3.35,0,0),m*V(4.21,s*.41,0),.123,.016,ice,2) end
+    end
+    local function fall(t)
+        local f=math.clamp((t-.36)/.78,0,1)^3
+        return C(-4.7*(1-f),10.31-9.03*f,0)*F.rot(t*2.7)
+    end
+    local meteor=fx:layer(&quot;Meteor&quot;,fall,.04,t0+.18,.27,.087)
+    meteor:ball(2.52,rgb(216,62,5))
+    meteor:light(orange,4,16)
+    for j=1,10 do
+        local a=F.rot(F.tau*j/10)*A(0,0,.24)
+        meteor:arc(a,1.43,0,4.7,.26,0,j%2==0 and white or orange,2.4)
+    end
+    local tail=fx:layer(&quot;Wake&quot;,function(t)
+        return C(fall(t).Position)*F.roll(.48),.27+.73*F.smooth((t-.4)/.65)
+    end,.21,t0+.22,.28,.18)
+    for i=1,24 do
+        local p=F.rad(i*2.4,rng:NextNumber(.65,1.34))
+        tail:stroke(p,p*.72+Y*rng:NextNumber(3.6,13.5),rng:NextNumber(.062,.48),0,i%3==0 and white or orange,2.1)
+    end
+    local flash=fx:layer(&quot;Contact&quot;,F.at(C(0,1.2,0)),t0,t0+.13,0,.062)
+    flash:star(C(),5,white,3.2,2.2)
+    flash:light(white,9,22)
+    local core=fx:layer(&quot;Heat&quot;,function(_,u)
+        return C(0,.89,0),.32+.68*F.ease(u/.18)
+    end,t0,3.65,.016,1.23)
+    core:star(C(),2.67,white,2.83,1.93)
+    core:star(F.roll(.66),1.86,orange,2.9)
+    core:light(orange,4.81,23)
+    core:halo(O,9.2,orange,.58)
+    core:burst(&quot;fire_main&quot;,orange,14,4.6,12,1.32,.89,.53,68,3)
+    F.wave(fx,Y*.26,12.9,orange,t0,.94)
+    F.wave(fx,Y*1.64,10.63,orange,t0+.13,1.04,A(-1.41,.1,.09))
+    F.spark(fx,Y,orange,t0,2.08,13,11,33)
+    local rupture=fx:layer(&quot;Faults&quot;,function(t,u) return C(0,.115,0),F.ease(u/.43),.79+.18*math.cos(8*t) end,t0,4.14,.047,.95)
+    for i=1,15 do
+        local a=F.tau*i/15+rng:NextNumber(-.13,.13)
+        local prev=O
+        for j=1,6 do
+            local nextPoint=F.rad(a+rng:NextNumber(-.073,.073),j*rng:NextNumber(1.8,2.37))
+            local w=.43*(1-j/7)
+            rupture:stroke(prev,nextPoint,w*2,w,F.ink,0,.94)
+            rupture:stroke(prev+Y*.04,nextPoint+Y*.04,w,w*.53,orange,2.7).ZOffset=.088
+            if j%2==0 then rupture:stroke(prev,F.rad(a+.22,j*2.07),.081,0,fire,2) end
+            prev=nextPoint
+        end
+    end
+    local jets=fx:layer(&quot;Fracture jets&quot;,function(t,u) return C(),.04+.96*F.ease(u/.41) end,t0+.02,2.68,.042,.86)
+    for i=1,19 do
+        local a=i*F.tau/19
+        local r=rng:NextNumber(3.6,7.8)
+        local h=rng:NextNumber(2.76,11.91)*(math.sin(a)&gt;.23 and .44 or 1)
+        local p=F.rad(a,1.2,.15)
+        local q=F.rad(a,r,h)
+        jets:stroke(p,q,.66,0,fire,1.14,.91)
+        jets:stroke(p+Y*.13,q,.18,0,white,2.2)
+        if i%3==0 then F.fork(jets,p,q,orange,rng,.09) end
+    end
+    for i=1,19 do
+        local a=F.tau*i/19
+        local r=rng:NextNumber(4.62,6.56)
+        local width=rng:NextNumber(1.8,3.03)
+        local depth=rng:NextNumber(2.1,4.66)
+        local h=math.sin(a)&gt;.38 and .99 or rng:NextNumber(1.53,4.36)
+        local delay=t0+.06+r*.022
+        local slope=rng:NextNumber(.51,1.21)
+        local function lift(_,u)
+            local rise=F.ease(u/.42)
+            local f=rise*(1-.53*F.smooth((u-.42)/.87))
+            local drop=F.smooth((u-2.02)/.75)
+            return C(F.rad(a,r+1.19*rise,-.92+h*f-2.36*drop))*F.rot(-a)*F.roll(slope*f)*A(.14*math.sin(a*6),0,0)
+        end
+        local tone=rng:NextInteger(91,131)
+        local piece=F.solid(fx,&quot;Rim slab&quot;,lift,delay,4.29,V(depth,1.52,width),rgb(tone+6,tone,tone+8),Enum.Material.Slate)
+        local lip=V(-depth*.5,.785,-width*.5)
+        piece:stroke(lip,lip+Z*width,.19,.04,orange,2.5)
+        piece:stroke(lip,lip+X*depth,.094,0,orange,1.9)
+        if i%2==1 then piece:burst(&quot;smoke_main&quot;,rgb(136,106,85),6,4.23,7,1.8,.17,.6,80,1.25) end
+    end
+    for i=1,fx.lite and 20 or 58 do
+        local a=i*2.4
+        local m=rng:NextNumber(.13,.74)
+        local speed=rng:NextNumber(5.6,16.82)
+        local v=rng:NextNumber(11,26)
+        local start=t0+rng:NextNumber(0,.19)
+        local function toss(t,u)
+            return C(F.rad(a,1.73+speed*u,.15+u*v-17.5*u*u))*A(i+u*3.7,u*4.01,i*.43)
+        end
+        local l=F.solid(fx,&quot;Ejecta&quot;,toss,start,start+v/17.5,V(1.31,.92,1.19)*m,rgb(79,64,66),Enum.Material.Slate,nil,.044,.24)
+        if i%3==0 then l:stroke(X*m*.7,-Y*m,.14,0,orange,2.19) end
+    end
+end
+return {title=&quot;Faultline&quot;,accent=orange,build=impact,peak=1.69,focus=2.94,height=24.4,tilt=.51,bloom=.32}
+</ProtectedString></Properties></Item> <Item class='ModuleScript' referent='Forge'><Properties><string name='Name'>Forge</string><ProtectedString name='Source'>-- Additional tools shared by the four casts. Ink handles strokes and lifetimes.
+local Ink=require(script.Parent:WaitForChild(&quot;Ink&quot;))
+local F={new=Ink.new, smooth=Ink.smooth}
+local V,C,A=Vector3.new,CFrame.new,CFrame.Angles
+local Y,Z=Vector3.yAxis,Vector3.zAxis
+F.tau=2*math.pi
+F.flat=A(-math.pi/2,0,0)
+F.hot=Color3.fromRGB(255,247,208)
+F.ink=Color3.fromRGB(14,16,35)
+function F.rot(a) return A(0,a,0) end
+function F.roll(a) return A(0,0,a) end
+function F.ease(t) return 1-(1-math.clamp(t,0,1))^3 end
+function F.rad(a,d,y) return V(math.cos(a)*d,y or 0,math.sin(a)*d) end
+function F.at(cf) return function() return cf end end
+-- Each physical-looking piece is its own anchored, noninteractive cast layer.
+function F.solid(fx,name,pose,start,finish,size,col,mat,shape,attack,tail,alpha)
+    local layer=fx:layer(name,pose,start,finish,attack or .07,tail or .44)
+    local p=layer.p
+    p.Size,p.Color,p.Material=size,col,mat or Enum.Material.SmoothPlastic
+    p.Shape=shape or Enum.PartType.Block
+    local paint=layer.paint
+    function layer:paint(scale,opacity)
+        paint(self,scale,opacity)
+        self.p.Transparency=1-math.clamp(opacity*(alpha or 1),0,1)
+        self.p.Size=size*math.max(.001,scale)
+    end
+    return layer
+end
+function F.wave(fx,point,r,color,start,duration,tilt)
+    local w=fx:layer(&quot;Pressure front&quot;,function(_,u)
+        return C(point)*(tilt or F.flat)*F.roll(u*1.8),.02+F.ease(u/duration)
+    end,start,start+duration,.022,duration*.64)
+    w:ring(C(),r,.062,F.hot,2.6)
+    for i=1,9 do
+        local a=i*F.tau/9
+        w:arc(C(),r*.98,a,.6,.26,0,color,1.9,.84,0,-.25)
+        w:arc(C(),r*.925,a+.04,.46,.069,0,color,2.4)
+    end
+    return w
+end
+function F.spark(fx,pos,color,start,life,r,y,n)
+    local rng=Random.new(fx.rng:NextInteger(1,1000000000))
+    for j=1,3 do
+        local l=fx:layer(&quot;Splinters&quot;,function(_,u)
+            local t=u/life
+            return C(pos-Y*3.8*t*t),.07+.63*F.ease(2.6*t)+.47*t
+        end,start+.052*j,start+life,.024,life*.61)
+        for i=1,fx.lite and math.ceil(n*.36) or n do
+            local v=F.rad(rng:NextNumber(0,F.tau),rng:NextNumber(.28,1.14)*r,rng:NextNumber(.11,1)*y)
+            local len=rng:NextNumber(.18,1.28)
+            local w=rng:NextNumber(.022,.109)
+            l:stroke(v-v.Unit*len,v,0,w,i%3==0 and F.hot or color,2.42)
+            l:stroke(v,v+v.Unit*len*.17,w,0,F.hot,2.8)
+        end
+    end
+end
+function F.fork(l,a,b,c,rng,w)
+    local p=a
+    for j=1,9 do
+        local q=a:Lerp(b,j/9)
+        if j&lt;9 then q+=V(rng:NextNumber(-.55,.55),rng:NextNumber(-.42,.42),rng:NextNumber(-.56,.56)) end
+        l:stroke(p,q,w*2,w*1.6,c,1.9,.73)
+        l:stroke(p,q,w*.58,w*.4,F.hot,2.45)
+        if j%3==1 then l:stroke(p,q+V(1.04,-.6,0),w*.5,0,c,1.82) end
+        p=q
+    end
+end
+return F
+</ProtectedString></Properties></Item> <Item class='ModuleScript' referent='Parallax'><Properties><string name='Name'>Parallax</string><ProtectedString name='Source'>-- 075 · A single trajectory changes direction on contact with an energy blade.
+local F=require(script.Parent.Forge)
+local C,V,A,rgb=CFrame.new,Vector3.new,CFrame.Angles,Color3.fromRGB
+local X,Y,Z,O=Vector3.xAxis,Vector3.yAxis,Vector3.zAxis,Vector3.zero
+local cyan,sky,red,hot,gold=rgb(12,197,255),rgb(31,69,253),rgb(255,14,57),F.hot,rgb(255,150,30)
+local hit=1.61
+local point=V(1,5.27,0)
+local function track(t)
+    local s=t-hit
+    if s&lt;0 then return point+V(10*s+1.1*s*s,-math.sin(4.3*s)*1.21,1.4*math.sin(s*3)) end
+    local u=math.max(0,s-.104)
+    return point+V(-9.53*u-4.26*u*u,3.8*u+1.56*u*u,2.46*u)
+end
+local function parry(fx)
+    local rng=fx.rng
+    local blade=fx:layer(&quot;Prism saber&quot;,function(t)
+        local wind=F.smooth(t/1.08)
+        local swing=F.smooth((t-hit+.32)/.64)
+        return C(point)*F.roll(-.25-.98*wind+1.83*swing-.42*F.smooth((t-2.35)/1.23))*F.rot(-.17),
+            .12+.88*F.ease(t/.81)
+    end,.02,3.92,.19,.76)
+    -- Guard and tang.
+    blade:stroke(-Y*5,-Y*2.21,.39,.41,F.ink,0)
+    for i=1,8 do
+        local p=-Y*(4.61-i*.26)
+        blade:stroke(p-X*.19,p+X*.19+Y*.16,.052,.082,gold,2)
+    end
+    blade:star(C(0,-4.96,0),.64,gold,2.19)
+    blade:ring(C(0,-2.16,0),.52,.145,gold,2.37)
+    blade:star(C(0,-2.16,.05),.49,cyan,2.3)
+    for _,s in {-1,1} do
+        blade:stroke(-Y*2.42,V(s*2.14,-1.16,0),.54,0,gold,1.8,.9,X*s*1.63,Y*1.19)
+        blade:stroke(-Y*2.28,V(s*1.89,-1.18,0),.12,0,hot,2.32,1,X*s*1.23,Y*.93)
+        local a,b,c=V(s*.14,-1.74,0),V(s*.55,1.18,0),V(0,6.17,0)
+        blade:stroke(a,b,.21,.59,sky,1.34)
+        blade:stroke(b,c,.59,0,cyan,1.54)
+        blade:stroke(a,b,.105,.16,hot,2.48)
+        blade:stroke(b,c,.16,0,hot,2.48)
+        blade:stroke(V(s*.74,-.84,0),V(s*1.04,1.24,0),.25,0,gold,2.32)
+    end
+    local target=fx:layer(&quot;Guard petals&quot;,function(t)
+        return C(point)*A(0,1.09,0)*F.roll(t*.72),.2+.8*F.smooth(t/.76)+1.24*F.ease((t-hit)/.46)
+    end,.18,2.41,.25,.62)
+    for i=1,8 do
+        local cf=F.roll(i*math.pi/4)
+        target:arc(cf,3.69,.04,.71,.081,.012,gold,2)
+        for _,s in {-1,1} do
+            target:stroke(cf*V(3.64,0,0),cf*V(2.91,.45*s,0),.092,.016,gold,2.21)
+        end
+    end
+    -- The red halo ends exactly when the blue one starts. The white center persists.
+    local core=fx:layer(&quot;Ball&quot;,function(t)
+        return C(track(t))*F.roll(t*2.65),.79+.21*math.sin(t*4)^2
+    end,.01,3.23,.13,.28)
+    core:ball(1.14,hot)
+    core:star(C(),1.23,hot,2.7)
+    for i,color in {red,cyan} do
+        local entering=i==1
+        local start,finish=entering and .01 or hit,entering and hit or 3.23
+        local orb=fx:layer(&quot;Corona&quot;,function(t)
+            return C(track(t))*F.roll(4.8*t)
+        end,start,finish,entering and .11 or 0,entering and 0 or .26)
+        orb:halo(O,5.94,color,.81)
+        orb:light(color,4.8,13.7)
+        orb:ring(C(),.92,.26,color,1.92)
+        for n=1,3 do
+            orb:arc(F.roll(n*2.09)*A(.91,0,0),1.25,.13,3.64,.22,0,color,2.17)
+        end
+        -- Each interval looks back to an earlier position. Clamp at the contact plane.
+        local step=.052
+        for n=1,11 do
+            local width=1-(n-1)/11
+            local delay=step*(n-1)
+            local wake=fx:layer(&quot;Wake&quot;,function(t)
+                local a=track(math.clamp(t-delay,start,finish))
+                local b=track(math.clamp(t-delay-step,start,finish))
+                if (b-a).Magnitude&lt;.001 then return C(a),.001,0 end
+                return CFrame.lookAt(a,b),(b-a).Magnitude
+            end,start+delay,entering and math.min(hit+.104,finish+delay+step) or finish+delay+step,.013,.058)
+            wake:stroke(O,-Z*1.05,width*1.04,width*.97,color,1.76,.86)
+            wake:stroke(O,-Z*1.05,width*.19,width*.17,hot,2)
+            for _,s in {-1,1} do
+                local function drift(j) return V(math.cos(j*.49),math.sin(j*.49),0)*s*(.94+j*.069) end
+                wake:stroke(drift(n),drift(n+1)-Z,.14*width,.11*width,color,1.97,.87)
+            end
+        end
+    end
+    local stop=fx:layer(&quot;Contact&quot;,F.at(C(point)),hit,hit+.14,0,.064)
+    stop:star(F.roll(-.13),5.6,hot,3.12,1.79)
+    stop:light(hot,6.4,21)
+    local cut=fx:layer(&quot;Crescent&quot;,function(_,u)
+        return C(point)*F.roll(.54-.79*F.ease(u/.82))*A(-.43,-.25,0),.32+.7*F.ease(u/.45)
+    end,hit,2.84,.04,.89)
+    for j=1,2 do
+        local cf=j==1 and C() or A(1.08,.13,.24)
+        local r=j==1 and 7.63 or 6.24
+        cut:arc(cf,r,-1.43,2.79,0,1.02,j==1 and sky or red,1.61,.85,0,-1.54)
+        cut:arc(cf,r-1.54,1.36,2.13,1.02,0,j==1 and cyan or gold,1.73,.89,0,-.82)
+        cut:arc(cf,r+.31,-1.23,4.91,.031,.16,hot,2.31,1,0,-2.52)
+        for i=1,15 do
+            local a=rng:NextNumber(-1.03,2.77)
+            local d,span,w=rng:NextNumber(-1.25,1.12),rng:NextNumber(.37,1.45),rng:NextNumber(.063,.31)
+            if fx.lite and i&gt;7 then continue end
+            cut:arc(cf,r+d,a,span,w,0,i%3==0 and hot or cyan,2.01,.78,0,-.86)
+        end
+    end
+    local fracture=fx:layer(&quot;Broken seal&quot;,function(_,u)
+        return C(point)*F.roll(.88*u),.11+.96*F.ease(u/.57)
+    end,hit,2.91,.026,.78)
+    for i=1,7 do
+        local a=i*F.tau/7
+        local p=F.rad(a,2.43,math.cos(a)*1.8)
+        F.fork(fracture,p,V(math.cos(a)*9.21,math.sin(a)*5.49,p.Z),i%2==1 and cyan or gold,rng,.064)
+    end
+    fracture:star(F.roll(.29),1.8,hot,2.9,2.07)
+    fracture:light(cyan,3.7,16)
+    F.spark(fx,point,gold,hit,1.8,10.8,6.86,29)
+    F.wave(fx,Y*.2,10.81,cyan,hit,.93)
+end
+return {title=&quot;Parallax&quot;,accent=red,build=parry,peak=2.136,focus=5.26,height=22.58,tilt=.23,bloom=.26,track=track,hit=hit}
+</ProtectedString></Properties></Item> <Item class='ModuleScript' referent='Tests'><Properties><string name='Name'>Tests</string><ProtectedString name='Source'>-- Run in the Play client. No network, scene changes or server authority required.
+local rs=game:GetService(&quot;ReplicatedStorage&quot;)
+local F=require(rs:WaitForChild(&quot;Forge&quot;))
+local function sample(name,lite)
+    local mod=require(rs[name])
+    local holder=Instance.new(&quot;Folder&quot;)
+    local offset=CFrame.new(18,39,17)*CFrame.Angles(0,.4,0)
+    local fx=F.new(&quot;Check&quot;,offset,holder,1227,lite)
+    mod.build(fx)
+    local n=0
+    for _,l in fx.layers do
+        assert(l.start&lt;l.finish and l.finish&lt;=4.58,l.p.Name)
+        assert(l.p.Anchored and not l.p.CanCollide and not l.p.CanTouch and not l.p.CanQuery)
+        n+=1+#l.p:GetDescendants()
+        for _,b in l.beams do assert(b[1].Attachment0 and b[1].Attachment1) end
+    end
+    for i=0,46 do
+        fx:seek(i*.1)
+        for _,p in fx.folder:GetChildren() do
+            assert(p.Position.Magnitude&lt;200 and p.Size.Magnitude&lt;65,p.Name)
+        end
+    end
+    assert(#fx.folder:GetChildren()==0,&quot;Uncleared cast&quot;)
+    fx:seek(mod.peak)
+    local total=#fx.folder:GetDescendants()
+    assert(total&gt;0,&quot;Empty peak&quot;)
+    fx:setRate(0)
+    local signature={}
+    for _,layer in fx.layers do
+        if layer.p.Parent then
+            if layer.p.Name==&quot;Rim slab&quot; or layer.p.Name==&quot;Crest&quot; then
+                table.insert(signature,tostring(layer.p.CFrame))
+            end
+            for _,b in layer.particles do assert(b[1].TimeScale==0) end
+        end
+    end
+    local key=table.concat(signature,&quot;|&quot;)
+    fx:setRate(.25)
+    for _,l in fx.layers do
+        for _,b in l.particles do assert(b[1].TimeScale==.25) end
+    end
+    fx:seek(0)
+    fx:seek(mod.peak)
+    assert(#fx.folder:GetDescendants()==total,&quot;Replay mismatch&quot;)
+    if mod.hit then
+        local h=mod.hit
+        local p=mod.track(h)
+        assert(mod.track(h-.05).X&lt;p.X and mod.track(h+.16).X&lt;p.X and mod.track(h+.09)==p)
+        for _,t in {h-.02,h,h+.05,h+.13} do
+            fx:seek(t)
+            local ball=fx.folder:FindFirstChild(&quot;Ball&quot;)
+            assert(ball and (ball.Position-offset*mod.track(t)).Magnitude&lt;.001)
+            local balls=0
+            for _,part in fx.folder:GetChildren() do
+                if part.Name==&quot;Ball&quot; then balls+=1 end
+                if t&gt;h+.104 and part.Name==&quot;Wake&quot; then
+                    assert(part:FindFirstChildOfClass(&quot;Beam&quot;).Color.Keypoints[1].Value.B&gt;.9,&quot;Red trail after parry&quot;)
+                end
+            end
+            assert(balls==1 and (t&lt;h or fx.folder:FindFirstChild(&quot;Contact&quot;)))
+        end
+    end
+    fx:destroy()
+    fx:destroy()
+    assert(#holder:GetChildren()==0)
+    holder:Destroy()
+    return {layersAndChildren=n,atPeak=total},key
+end
+return function()
+    local results={}
+    for _,name in {&quot;Faultline&quot;,&quot;Undertow&quot;,&quot;Parallax&quot;,&quot;Daybreak&quot;} do
+        local full,a=sample(name,false)
+        local lite,b=sample(name,true)
+        assert(lite.layersAndChildren&lt;full.layersAndChildren)
+        assert(a==b,&quot;Layout changed in Lite for &quot;..name)
+        results[name]={Full=full,Lite=lite}
+    end
+    return results
+end
+</ProtectedString></Properties></Item> <Item class='ModuleScript' referent='Undertow'><Properties><string name='Name'>Undertow</string><ProtectedString name='Source'>-- 050 · A sea serpent rides a rolling front. Its body follows the path of the head.
+local F=require(script.Parent.Forge)
+local C,V,A,rgb=CFrame.new,Vector3.new,CFrame.Angles,Color3.fromRGB
+local X,Y,Z,O=Vector3.xAxis,Vector3.yAxis,Vector3.zAxis,Vector3.zero
+local deep,sea,foam,ice,amber=rgb(8,61,113),rgb(0,167,193),rgb(181,255,255),rgb(13,220,255),rgb(255,129,13)
+local function path(t)
+    -- A low arc behind the surface, a crest, then a dive across the viewer.
+    local a=(t-.68)*1.37
+    return V(-6.83*math.cos(a)+1.08*math.sin(a*2.1),11.9*math.sin(a)-.61,2.86*math.sin((a-1.48)*2))
+end
+local function spine(t)
+    local p=path(t)
+    return CFrame.lookAt(p,path(t+.023))*F.roll(.18*math.sin(4*t))
+end
+local function serpent(fx)
+    local rng=fx.rng
+    F.wave(fx,.1*Y,10,ice,.04,1.33)
+    F.wave(fx,V(-5,.3,0),8,foam,.7,1.3)
+    F.wave(fx,V(6,.16,0),9,ice,2.74,1.49)
+    local pool=fx:layer(&quot;Whirlpool&quot;,function(t)
+        return C(0,.095,0)*F.flat*F.roll(1.67*t),.11+.89*F.ease(t/1.31)
+    end,.04,4.36,.19,.81)
+    for i=1,35 do
+        local r=1+i*.318
+        pool:arc(C(),r,2.4*i,2.16,.084+r*.052,0,i%3==0 and sea or deep,1.1,.67,0,-1.74)
+        pool:arc(C(),r+.13,2.4*i,.84,.073,0,ice,1.61,.84,0,-.47)
+    end
+    -- Broken vertical sheets. Their low front edge exposes the jaw and chest.
+    for j=1,21 do
+        local a=j*F.tau/21
+        local h=(math.sin(a)&gt;.22 and 2.6 or 6.6)*rng:NextNumber(.52,1.34)
+        local easeTime=rng:NextNumber(.59,1.15)
+        local start=.26+.24*(1+math.cos(a))
+        local l=fx:layer(&quot;Crest&quot;,function(_,u)
+            local f=F.ease(u/easeTime)
+            local fall=F.smooth((u-1.98)/1.18)
+            return F.rot(-a+.49-.48*f-.26*u)*C(5.8+f*2.48+u*.61,-.72*fall,0),
+                (.12+.88*f)*(1-.85*fall)
+        end,start,4.06,.19,.87)
+        for k=0,3 do
+            local a0=V(-3,-.45,k*.58-1)
+            local q=V(rng:NextNumber(1.25,2.26),h*(1-.113*k),k+rng:NextNumber(1.1,2.28))
+            local lip=rng:NextNumber(.06,.28)
+            local dx,dy,dz=rng:NextNumber(-1,1),rng:NextNumber(.29,1.67),rng:NextNumber(-.86,1.19)
+            local dy2=rng:NextNumber(.07,.54)
+            if fx.lite and k&gt;1 then continue end
+            local dir=V(2,h*.38,0)
+            local curl=V(-2.3,h*.06,1.63)
+            l:stroke(a0,q,1.78,.14,k==0 and deep or sea,k==0 and 0 or .44,.78,dir,curl)
+            l:stroke(a0+Y*.04,q+Y*.14,.26,.014,ice,1.3,.84,dir,curl)
+            l:stroke(q-V(.54,.16,-.42),q+V(1.35,-.37,-1.04),.02,lip,foam,1.68,.89,-curl*.24,-curl*.39)
+            l:stroke(q,q+V(-1.22,.65,1.45),.11,0,foam,1.78,.79)
+            local drop=q+V(dx,dy,dz)
+            l:stroke(drop,drop+V(.12,-dy2,0),.113,0,foam,2.3)
+            if k==1 and j%3==0 then l:star(C(drop),.43,foam,2.1) end
+        end
+        if j%3==0 then l:burst(&quot;smoke_main&quot;,foam,9,3.7,6.2,1.44,.46,.47,53,1.6) end
+    end
+    local count=fx.lite and 14 or 20
+    for i=count,1,-1 do
+        local f=i/count
+        local d=.99*f
+        local radius=1.42-.78*f
+        local l=fx:layer(&quot;Vertebra&quot;,function(t)
+            return spine(t-d),1+.064*math.sin(t*6-i*.33)
+        end,.57+d,3.13+d,.13,.21)
+        l:ball(2*radius,rgb(9,118+21*(i%2),162+16*(i%3)),1,Enum.Material.SmoothPlastic)
+        local ring=C(0,0,radius*.1)
+        l:arc(ring,radius,.1,2.95,.23,.07,ice,1.28)
+        l:arc(ring,radius,-.12,-2.79,.12,.035,sea,1.24)
+        local h=radius*(i%2==0 and 2.43 or 1.9)
+        l:stroke(Y*radius*.72,V(0,h,radius*1.4),radius*.97,0,sea,1.47,1,Y*radius,V(0,0,radius))
+        l:stroke(Y*radius,V(0,h,radius*1.4),.19,0,foam,1.74,1,Y*radius,V(0,0,radius))
+        for _,s in {-1,1} do
+            l:stroke(X*radius*s,V(s*radius*1.38,.2,radius*1.69),.24,0,ice,1.56)
+        end
+    end
+    local head=fx:layer(&quot;Crown&quot;,spine,.49,3.19,.2,.25)
+    head:ball(3.59,rgb(13,121,173),1,Enum.Material.SmoothPlastic)
+    head:light(ice,2.7,9.5)
+    head:star(C(0,1.32,-1.29)*F.roll(.14),.74,foam,2.6)
+    for _,s in {-1,1} do
+        local v=V(1.02*s,1.03,0)
+        local endHorn=V(2.33*s,3.6,3.07)
+        head:stroke(v,endHorn,.71,0,sea,1.21,1,Y*2.1,Z*1.3)
+        head:stroke(v+Y*.19,endHorn,.19,0,foam,2,1,Y*2.16,Z*1.3)
+        head:stroke(V(s*1.69,2.79,1.1),V(3.26*s,4,1.67),.28,0,foam,1.6)
+        -- Dark sockets, gold eyes, and long whiskers swept towards the tail.
+        head:stroke(V(s*.66,.13,-1.66),V(s*1.85,.66,-.42),.51,.22,F.ink,0)
+        head:stroke(V(s*.78,.17,-1.69),V(s*1.78,.58,-.75),.26,.089,amber,2.77)
+        head:stroke(V(s*.65,.39,-1.59),V(s*2.49,1.49,.58),.38,0,ice,1.6)
+        head:stroke(V(s*.84,-.18,-2.42),V(s*4.33,1,4.7),.11,0,foam,1.86,.9,V(3*s,-2,0),V(-2*s,2,3))
+        for j=0,3 do
+            head:stroke(V(s*1.22,.63-j*.36,-.7),V(s*(2.7-j*.26),1.62-j*.84,2.48),.61,0,ice,1.28)
+        end
+    end
+    local muzzle=F.solid(fx,&quot;Snout&quot;,function(t)
+        return spine(t)*C(0,-.21,-1.67)
+    end,.54,3.09,V(1.96,.92,2.42),rgb(24,173,193))
+    for _,s in {-1,1} do
+        muzzle:stroke(V(.86*s,-.42,-.73),V(.81*s,-1.3,-.86),.26,0,foam,1.7)
+        muzzle:stroke(V(.56*s,.47,-.91),V(.46*s,.47,-.53),.22,.08,F.ink,0)
+    end
+    local jaw=F.solid(fx,&quot;Jaw&quot;,function(t)
+        return spine(t)*C(0,-.81,-.42)*A(-.41-.22*math.sin(t*5.2),0,0)*C(0,0,-1.12)
+    end,.55,3.11,V(1.87,.42,2.4),sea,Enum.Material.Neon)
+    for j=1,8 do
+        local p=V(rng:NextNumber(-.86,.86),-.2,rng:NextNumber(-1.08,.87))
+        jaw:stroke(p,p+V(.24,-rng:NextNumber(.91,2.86),1.4),.085,0,foam,1.66,.88)
+    end
+    for _,side in {-1,1} do
+        local pos=V(6*side,.35,0)
+        local start=side==-1 and .68 or 2.77
+        F.spark(fx,pos,ice,start,1.72,7.6,9.32,21)
+        local mist=fx:layer(&quot;Impact mist&quot;,F.at(C(pos)),start,start+1.54,.02,.63)
+        mist:burst(&quot;smoke_main&quot;,foam,23,4.3,14,1.28,.32,.68,55,2)
+        mist:light(ice,4.14,16)
+    end
+end
+return {title=&quot;Undertow&quot;,accent=ice,build=serpent,peak=1.93,focus=5.98,height=25.7,tilt=.19,bloom=.24}
+</ProtectedString></Properties></Item></Item>
+<Item class="ServerScriptService" referent="Server"><Properties><string name="Name">ServerScriptService</string></Properties><Item class='Script' referent='Stage'><Properties><string name='Name'>Stage</string><ProtectedString name='Source'>-- Dedicated display place only. No character or inventory is required.
+game:GetService(&quot;Players&quot;).CharacterAutoLoads = false
+</ProtectedString></Properties></Item></Item>
+<Item class="StarterPlayer" referent="Player"><Properties><string name="Name">StarterPlayer</string></Properties>
+<Item class="StarterPlayerScripts" referent="Client"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class='LocalScript' referent='Arena'><Properties><string name='Name'>Arena</string><ProtectedString name='Source'>-- Isolated showcase only. Imports all four rounds, with no character or network state.
+local rs=game:GetService(&quot;ReplicatedStorage&quot;)
+local light=game:GetService(&quot;Lighting&quot;)
+local F=require(rs:WaitForChild(&quot;Forge&quot;))
+local V,C,A,rgb=Vector3.new,CFrame.new,CFrame.Angles,Color3.fromRGB
+local gui=Instance.new(&quot;ScreenGui&quot;)
+gui.Name=&quot;Aftershock&quot;
+gui.ResetOnSpawn=false
+gui.Parent=game.Players.LocalPlayer:WaitForChild(&quot;PlayerGui&quot;)
+local stage=Instance.new(&quot;Folder&quot;)
+stage.Name,stage.Parent=&quot;Basin&quot;,workspace
+local bloom=Instance.new(&quot;BloomEffect&quot;)
+bloom.Name,bloom.Size,bloom.Threshold=&quot;Glow&quot;,43,1.04
+bloom.Parent=light
+light.ClockTime,light.Brightness=0,1
+light.Ambient,light.OutdoorAmbient=rgb(76,81,108),rgb(96,109,148)
+light.EnvironmentSpecularScale=.5
+light.FogColor,light.FogStart,light.FogEnd=rgb(28,28,65),41,152
+local function part(cf,size,col,material)
+    local p=Instance.new(&quot;Part&quot;)
+    p.Anchored,p.CanCollide,p.CanQuery,p.CanTouch,p.CastShadow=true,false,false,false,false
+    p.Size,p.CFrame,p.Material,p.Color=size,cf,material or Enum.Material.Slate,col
+    p.Parent=stage
+    return p
+end
+local rng=Random.new(44)
+part(C(0,-1.05,0),V(128,2,128),rgb(24,32,52))
+for i=-6,6 do
+    for j=-7,6 do
+        local tone=rng:NextInteger(48,58)
+        part(C(4*i,-.42,4*j),V(3.973,.84,3.973),rgb(tone-6,tone,tone+19))
+    end
+end
+for i=1,68 do
+    local cf=F.rot(i*F.tau/68)*C(0,-2,-rng:NextNumber(42,70))
+    -- Preserve the far skyline while leaving the camera&apos;s semicircle open.
+    if cf.Z&gt;0 then cf=cf+cf.Position.Unit*90 end
+    part(cf*A(.23,i*.52,.32),V(9,rng:NextNumber(9,32),11),rgb(31,32,61))
+end
+for i=1,24 do
+    local a=i*F.tau/24
+    local cf=F.rot(a)*C(0,0,-33.2)
+    if cf.Z&gt;0 then cf=cf*C(0,0,-90) end
+    local h=math.cos(a*3)*2.1+5
+    part(cf*C(0,h/2-1,0),V(2.3,h+2,2.3),rgb(47,52,76))
+    part(cf*C(0,h+.08,0),V(2.4,.115,2.4),rgb(46,76,132),Enum.Material.Neon)
+    part(cf*C(0,h+.37,0),V(2.6,.42,2.6),rgb(66,66,92))
+    part(cf*C(0,h+1.87,0)*F.roll(.785)*A(0,.78,0),V(.6,.6,.6),rgb(58,87,148),Enum.Material.Neon)
+end
+for i=1,180 do
+    local r=rng:NextNumber(.045,.17)
+    part(C(F.rad(i*.27,75,rng:NextNumber(7,48))),V(r,r,r),rgb(141,158,214),Enum.Material.Neon)
+end
+local shots={}
+for _,id in {&quot;Faultline&quot;,&quot;Undertow&quot;,&quot;Parallax&quot;,&quot;Daybreak&quot;} do
+    table.insert(shots,require(rs:WaitForChild(id)))
+end
+local hud=Instance.new(&quot;Frame&quot;)
+hud.BackgroundTransparency,hud.Size,hud.Parent=1,UDim2.fromScale(1,1),gui
+local function label(parent,cap,width,height,x,y,fontsize,button)
+    local l=Instance.new(button and &quot;TextButton&quot; or &quot;TextLabel&quot;)
+    l.Name,l.Text=cap,cap
+    l.AnchorPoint=Vector2.new(button and .5 or 0,.5)
+    l.Size,l.Position=UDim2.new(width,button and -5 or 0,height,0),UDim2.fromScale(x,y)
+    l.Font,l.TextScaled=Enum.Font.GothamBold,true
+    local size=Instance.new(&quot;UITextSizeConstraint&quot;,l)
+    size.MaxTextSize=fontsize
+    l.TextColor3=rgb(251,251,255)
+    l.BackgroundColor3,l.BackgroundTransparency=rgb(17,22,41),button and .08 or 1
+    if button then
+        Instance.new(&quot;UICorner&quot;,l).CornerRadius=UDim.new(0,8)
+        local edge=Instance.new(&quot;UIStroke&quot;,l)
+        edge.Color,edge.Transparency,edge.ApplyStrokeMode=rgb(133,159,208),.68,Enum.ApplyStrokeMode.Border
+    else
+        l.TextXAlignment=Enum.TextXAlignment.Left
+        l.TextStrokeTransparency=.66
+    end
+    l.Parent=parent
+    return l
+end
+local title=label(hud,&quot;Nameplate&quot;,.35,.069,.037,.125,29)
+local sub=label(hud,&quot;Round&quot;,.4,.039,.037,.061,13)
+local row=Instance.new(&quot;Frame&quot;)
+row.BackgroundTransparency,row.AnchorPoint=1,Vector2.new(.5,1)
+row.Size,row.Position,row.Parent=UDim2.fromScale(.95,.085),UDim2.fromScale(.5,.96),hud
+local cap=Instance.new(&quot;UISizeConstraint&quot;,row)
+cap.MaxSize,cap.MinSize=Vector2.new(766,44),Vector2.new(0,32)
+local line=Instance.new(&quot;Frame&quot;)
+line.BorderSizePixel,line.Position,line.Parent=0,UDim2.fromOffset(2,-7),row
+local playing,rate,view,cycle,lite,time=true,1,1,true,false,0
+local selected,shot,cast,previous
+local function mount(index)
+    if cast then cast:destroy() end
+    selected=(index-1)%#shots+1
+    shot=shots[selected]
+    cast=F.new(shot.title,CFrame.identity,workspace,1227,lite)
+    shot.build(cast)
+    time,previous=0,nil
+    title.Text=shot.title
+    sub.Text=string.format(&quot;AFTERSHOCK    /    %03d&quot;,25*selected)
+    sub.TextColor3=shot.accent:Lerp(Color3.new(1,1,1),.38)
+    line.BackgroundColor3=sub.TextColor3
+    bloom.Intensity=shot.bloom
+    gui:SetAttribute(&quot;Shot&quot;,selected)
+end
+local names={&quot;Front&quot;,&quot;Side&quot;,&quot;High&quot;,&quot;Orbit&quot;}
+local function control(cmd,value)
+    if cmd==&quot;Shot&quot; then mount(value) playing=true
+    elseif cmd==&quot;Next&quot; or cmd==&quot;Back&quot; then mount(selected+(cmd==&quot;Next&quot; and 1 or -1)) playing=true
+    elseif cmd==&quot;Pause&quot; then playing=not playing
+    elseif cmd==&quot;Speed&quot; then rate=rate==1 and .25 or 1
+    elseif cmd==&quot;Camera&quot; then view=value or view%4+1
+    elseif cmd==&quot;Loop&quot; then cycle=not cycle
+    elseif cmd==&quot;HUD&quot; then hud.Visible=not hud.Visible
+    elseif cmd==&quot;Peak&quot; then mount(value or selected) playing=false time=shot.peak
+    elseif cmd==&quot;Hold&quot; then playing=false time=math.clamp(value,0,4.58)
+    elseif cmd==&quot;Quality&quot; then
+        local save=time
+        lite=not lite
+        mount(selected)
+        time=save
+    end
+    gui:SetAttribute(&quot;View&quot;,names[view])
+    gui:SetAttribute(&quot;Playing&quot;,playing)
+    row.Pause.Text=playing and &quot;Pause&quot; or &quot;Play&quot;
+    row.Speed.Text=rate==1 and &quot;1x&quot; or &quot;0.25x&quot;
+    row.Camera.Text=names[view]
+    row.Loop.Text=cycle and &quot;Cycle&quot; or &quot;Repeat&quot;
+    row.Quality.Text=lite and &quot;Lite&quot; or &quot;Full&quot;
+end
+for i,name in {&quot;Back&quot;,&quot;Pause&quot;,&quot;Next&quot;,&quot;Speed&quot;,&quot;Camera&quot;,&quot;Loop&quot;,&quot;Quality&quot;,&quot;Peak&quot;} do
+    local l=label(row,name,1/8,1,(i-.5)/8,.5,15,true)
+    l.Activated:Connect(function() control(name) end)
+end
+local signal=Instance.new(&quot;BindableEvent&quot;)
+signal.Name,signal.Parent=&quot;Control&quot;,gui
+signal.Event:Connect(control)
+local keys={H=&quot;HUD&quot;,Left=&quot;Back&quot;,Right=&quot;Next&quot;,P=&quot;Peak&quot;,V=&quot;Camera&quot;,Space=&quot;Pause&quot;,D=&quot;Quality&quot;,L=&quot;Loop&quot;,R=&quot;Speed&quot;}
+game:GetService(&quot;UserInputService&quot;).InputBegan:Connect(function(io,used)
+    local action=keys[io.KeyCode.Name]
+    if action and not used then control(action) end
+end)
+control(&quot;Shot&quot;,1)
+game:GetService(&quot;RunService&quot;).PreRender:Connect(function(dt)
+    if playing then
+        time+=rate*dt
+        if time&gt;4.62 then
+            if cycle and #shots&gt;1 then mount(selected+1) else time=0 end
+        end
+    end
+    gui:SetAttribute(&quot;Time&quot;,time)
+    if previous~=time then
+        cast:setRate(playing and rate or 0)
+        cast:seek(time)
+        previous=time
+    else
+        cast:setRate(playing and rate or 0)
+    end
+    line.Size=UDim2.new(time/4.62,-2,0,2)
+    local cam=workspace.CurrentCamera
+    local aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)
+    local height=math.max(shot.height,37/math.max(.1,aspect))*(hud.Visible and 1.14 or 1)
+    if view==2 then height*=1.2 end
+    if view==3 then height=math.max(height,32.5) end
+    local center=V(0,(view==3 and shot.focus*.48 or shot.focus)-(hud.Visible and .4 or 0),0)
+    local yaw=({.094,.88,.33,(time-2.15)*.49})[view]
+    local d=V(math.sin(yaw),view==3 and 1.85 or shot.tilt,math.cos(yaw)).Unit
+    local dist=math.min(57,height/(2*math.tan(math.rad(19))))
+    cam.CameraType,cam.FieldOfView=Enum.CameraType.Scriptable,math.deg(2*math.atan(height/(2*dist)))
+    cam.CFrame=CFrame.lookAt(center+d*dist,center)
+    cam.Focus=C(center)
+end)
+</ProtectedString></Properties></Item></Item>
+</Item>
+</roblox>
