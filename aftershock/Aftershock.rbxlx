@@ -225,6 +225,557 @@ function Ink:destroy()
 end
 
 return Ink
+</ProtectedString></Properties></Item> <Item class='ModuleScript' referent='Atlas'><Properties><string name='Name'>Atlas</string><ProtectedString name='Source'>-- Original casts 1..4, the reference sheet 5..19, and 19 + a public preset ID.
+local rs=script.Parent
+local F=require(rs:WaitForChild(&quot;Forge&quot;))
+local C,A,V,rgb=CFrame.new,CFrame.Angles,Vector3.new,Color3.fromRGB
+local X,Y,Z,O=Vector3.xAxis,Vector3.yAxis,Vector3.zAxis,Vector3.zero
+local cos,sin=math.cos,math.sin
+local Atlas={}
+local original,sheet={},{}
+for i,name in {&quot;Faultline&quot;,&quot;Undertow&quot;,&quot;Parallax&quot;,&quot;Daybreak&quot;} do
+    original[i]=require(rs:WaitForChild(name))
+end
+for _,name in {&quot;Strikes&quot;,&quot;Bolts&quot;,&quot;Spheres&quot;,&quot;Specters&quot;} do
+    for index,effect in require(rs:WaitForChild(name)) do
+        assert(not sheet[index],&quot;Duplicate reference&quot;)
+        sheet[index]=effect
+    end
+end
+for i=1,15 do assert(sheet[i],&quot;Missing reference &quot;..i) end
+
+Atlas.shapes={&quot;Sigil&quot;,&quot;Double helix&quot;,&quot;Shards&quot;,&quot;Lotus&quot;,&quot;Talons&quot;}
+Atlas.motions={&quot;Spin&quot;,&quot;Heartbeat&quot;,&quot;Pendulum&quot;,&quot;Vortex&quot;}
+Atlas.palettes={&quot;Glacier&quot;,&quot;Ember&quot;,&quot;Orchid&quot;,&quot;Jade&quot;}
+Atlas.swatches={rgb(46,210,255),rgb(255,112,36),rgb(206,103,255),rgb(71,244,137)}
+Atlas.sheet=sheet
+Atlas.original=original
+function Atlas.id(f,s,m,p)
+    assert(f&gt;=1 and f&lt;=15 and s&gt;=1 and s&lt;=5 and m&gt;=1 and m&lt;=4 and p&gt;=1 and p&lt;=4)
+    return (f-1)*80+(s-1)*16+(m-1)*4+p
+end
+function Atlas.decode(id)
+    assert(id%1==0 and id&gt;=1 and id&lt;=1200,&quot;Preset must be 1 to 1200&quot;)
+    local i=id-1
+    return math.floor(i/80)+1,math.floor(i/16)%5+1,math.floor(i/4)%4+1,i%4+1
+end
+
+-- Preserve value contrast, including the deep shadows and white cores of the sheet.
+local function tint(fx,p)
+    local cache,sequences={},{}
+    local master=Atlas.swatches[p]:ToHSV()
+    local function convert(col)
+        if cache[col] then return cache[col] end
+        local h,s,v=col:ToHSV()
+        local value=col
+        if v&gt;.066 and s&gt;.064 then
+            local hue=master+.092*sin((h-.3)*F.tau)
+            value=Color3.fromHSV(hue%1,math.min(.98,s*.96+.039),v)
+        end
+        cache[col]=value
+        return value
+    end
+    local function recolor(item)
+        local seq=item.Color
+        local pts=seq.Keypoints
+        if #pts==2 and pts[1].Value==pts[2].Value then
+            local c=pts[1].Value
+            if not sequences[c] then sequences[c]=ColorSequence.new(convert(c)) end
+            item.Color=sequences[c]
+        else
+            for i,k in pts do pts[i]=ColorSequenceKeypoint.new(k.Time,convert(k.Value)) end
+            item.Color=ColorSequence.new(pts)
+        end
+    end
+    for _,layer in fx.layers do
+        layer.p.Color=convert(layer.p.Color)
+        for _,b in layer.beams do recolor(b[1]) end
+        for _,b in layer.particles do recolor(b[1]) end
+        for _,l in layer.lights do l[1].Color=convert(l[1].Color) end
+        for _,h in layer.halos do h[5].ImageColor3=convert(h[5].ImageColor3) end
+    end
+end
+
+local anchorNames={
+    [2]=&quot;White coal&quot;,[3]=&quot;Fuchsia conductor&quot;,[4]=&quot;Midnight&quot;,[5]=&quot;Garnet spear&quot;,
+    [8]=&quot;Sun drop&quot;,[9]=&quot;Event horizon&quot;,[11]=&quot;Cranium&quot;,[12]=&quot;Compass star&quot;,
+    [14]=&quot;Blue atmosphere&quot;,[15]=&quot;Dark satellite&quot;
+}
+local radii={5.2,3.05,6.35,4.51,3.17,7.02,5.41,3.49,5.62,6.7,3.58,3.03,6.77,6.54,3.44}
+local floorHeight={[1]=4.1,[6]=2.9,[7]=3.4,[10]=5.9,[13]=5.2}
+local function ornament(fx,f,s,m,p)
+    local col=Atlas.swatches[p]
+    local hot=col:Lerp(Color3.new(1,1,1),.78)
+    local dark=Color3.fromHSV((select(1,col:ToHSV())+.117)%1,.89,.94)
+    local r=radii[f]
+    local tracker
+    for _,l in fx.layers do if l.p.Name==anchorNames[f] then tracker=l break end end
+    local function center(t)
+        if tracker then
+            local cf=tracker.pose(t,t-tracker.start)
+            return cf.Position
+        end
+        return Y*(floorHeight[f] or 5.2)
+    end
+    local n=({8,3,12,7,4})[s]
+    local first=math.max(.21,tracker and tracker.start or 0)
+    local last=math.min(4.26,tracker and tracker.finish or 4.26)
+    local function piece(j)
+        local phi=j*F.tau/n
+        local phase=phi+.52*s
+        return fx:layer(Atlas.shapes[s],function(t,u)
+            local a,scale,z,bend=phi,1,0,0
+            if m==1 then
+                a+=1.61*t
+                bend=.14*sin(t*2.1)
+            elseif m==2 then
+                local beat=math.max(0,sin(6.72*t))
+                scale=.76+.34*beat^3
+                a+=.26*cos(3.36*t)
+                z=.53*sin(t*6.72)
+            elseif m==3 then
+                a+=.89*sin(t*3)
+                bend=.83*cos(t*3)
+                z=1.07*sin(phase+3*t)
+            else
+                a-=2.42*t
+                scale=.86+.24*sin(phase+4.7*t)
+                z=1.61*cos(phase+4.7*t)
+                bend=.42
+            end
+            local growth=.19+.81*F.ease(u/.91)
+            local collapse=1-.82*F.smooth((t-last+.54)/.54)
+            local plane=(f==1 or f==6 or f==7 or f==13) and A(-1.13,0,0) or A(.16,0,0)
+            return C(center(t))*plane*A(0,bend,0)*F.roll(a)*C(0,0,z),scale*growth*collapse
+        end,first+.022*j,last,.13,.61)
+    end
+    for j=1,n do
+        local l=piece(j)
+        if s==1 then
+            -- A radial dial with open diamonds and a double track.
+            l:arc(C(),r,-.37,.73,.098,.038,col,2.14)
+            l:arc(C(),r*.9,-.28,.55,.039,.091,dark,2.15)
+            for _,d in {-1,1} do
+                local q=V(.99*r,.081*r*d,0)
+                l:stroke(X*r*.86,q,.053,.13,hot,2.12)
+                l:stroke(q,X*r*1.26,.13,0,col,2.41)
+            end
+        elseif s==2 then
+            for _,d in {-1,1} do
+                local frame=A(.76*d,.11,0)*C(0,0,-1.33)
+                l:arc(frame,r,-1.23,3.91,.43,0,col,1.52,.9,2.66,-r*.29)
+                l:arc(frame,r*1.04,-1.22,3.9,.069,0,hot,2.19,.93,2.66,-r*.29)
+            end
+        elseif s==3 then
+            local tip=X*r*(j%2==0 and 1.42 or 1.19)+Z*math.cos(j)
+            local root=X*r*.69
+            local mid=V(.97*r,.066*r,.11*r)
+            l:stroke(root,mid,.041,.134*r,dark,1.4)
+            l:stroke(mid,tip,.134*r,0,col,1.62)
+            l:stroke(root,tip,.115,.016,hot,2.3)
+            if not fx.lite then l:star(C(tip),.25,hot,2) end
+        elseif s==4 then
+            local from=X*r*.39
+            local tip=X*r*1.26
+            for _,d in {-1,1} do
+                local h=V(.33*r,.51*r*d,.37*r)
+                l:stroke(from,tip,.43,0,col,1.63,.88,h,V(.26*r,-.41*r*d,-.16*r))
+                l:stroke(from,tip,.077,0,hot,2.13,.93,h*1.18,V(.27*r,-.49*r*d,-.19*r))
+            end
+        else
+            local u=V(.89*r,-.35*r,0)
+            local tip=V(.51*r,1.12*r,0)
+            l:stroke(u,tip,.82,0,dark,1.71,.9,V(.44*r,.39*r,0),V(-.66*r,.18*r,.35*r))
+            l:stroke(u+X*.24,tip,.21,0,hot,2.23,1,V(.54*r,.39*r,0),V(-.66*r,.22*r,.35*r))
+            l:arc(C(),r*.84,-.78,.99,.47,0,col,1.9)
+            l:arc(C(),r*1.28,-.18,.95,.115,0,col,1.97)
+        end
+    end
+end
+function Atlas.get(index)
+    assert(index%1==0 and index&gt;=1 and index&lt;=1219,&quot;Unknown gallery entry&quot;)
+    if index&lt;=4 then return original[index] end
+    if index&lt;=19 then return sheet[index-4] end
+    local id=index-19
+    local f,s,m,p=Atlas.decode(id)
+    local base=sheet[f]
+    local out=table.clone(base)
+    out.accent=Atlas.swatches[p]
+    out.title=base.title
+    out.style=table.concat({Atlas.shapes[s],Atlas.motions[m],Atlas.palettes[p]},&quot;  /  &quot;)
+    out.height=math.max(base.height,2.81*radii[f])
+    out.build=function(fx)
+        base.build(fx)
+        tint(fx,p)
+        ornament(fx,f,s,m,p)
+    end
+    return out
+end
+return Atlas
+</ProtectedString></Properties></Item> <Item class='ModuleScript' referent='AtlasTests'><Properties><string name='Name'>AtlasTests</string><ProtectedString name='Source'>-- Play-mode checks for the reference collection. A detached folder keeps test
+-- casts out of the arena. Each test frees its cast before the next one starts.
+local Atlas=require(script.Parent:WaitForChild(&quot;Atlas&quot;))
+local Forge=require(script.Parent:WaitForChild(&quot;Forge&quot;))
+local Tests={}
+local origin=CFrame.new(18,39,17)*CFrame.Angles(0,.4,0)
+local finish=4.62
+
+local function integer(n,limit)
+    return type(n)==&quot;number&quot; and n&gt;=1 and n&lt;=limit and n%1==0
+end
+
+local function verifyId(id)
+    assert(integer(id,1200),&quot;Expected a preset number from 1 to 1200&quot;)
+    local f,s,m,p=Atlas.decode(id)
+    assert(integer(f,15) and integer(s,5) and integer(m,4) and integer(p,4),&quot;Invalid decode for preset &quot;..id)
+    assert(Atlas.id(f,s,m,p)==id,&quot;Preset round trip failed at &quot;..id)
+end
+
+local function finite(v)
+    return v==v and math.abs(v)&lt;math.huge
+end
+
+local function sample(fx,t)
+    fx:seek(t)
+    for _,p in fx.folder:GetChildren() do
+        local cf=p.CFrame
+        assert(finite(cf.Position.Magnitude) and finite(cf.RightVector.Magnitude)
+            and finite(cf.UpVector.Magnitude) and finite(cf.LookVector.Magnitude)
+            and finite(p.Size.Magnitude) and finite(p.Transparency),
+            &quot;Nonfinite transform or size on &quot;..p.Name..&quot; at &quot;..t)
+    end
+end
+
+local function peak(fx,t)
+    sample(fx,t)
+    local visible=false
+    for _,layer in fx.layers do
+        if layer.p.Parent==fx.folder then
+            if layer.p.Transparency&lt;1 then visible=true end
+            for _,item in layer.beams do
+                local b=item[1]
+                assert(b.Attachment0 and b.Attachment1 and finite(b.Width0) and finite(b.Width1)
+                    and finite(b.CurveSize0) and finite(b.CurveSize1),&quot;Invalid beam at &quot;..layer.p.Name)
+                if not visible and b.Enabled and (b.Width0&gt;0 or b.Width1&gt;0)
+                    and b.Transparency.Keypoints[1].Value&lt;1 then visible=true end
+            end
+        end
+    end
+    assert(visible,&quot;No visible part or beam at peak&quot;)
+    return #fx.folder:GetDescendants()
+end
+
+local function play(fx,shot,base)
+    assert(finite(shot.peak) and shot.peak&gt;0 and shot.peak&lt;finish,&quot;Invalid peak time&quot;)
+    shot.build(fx)
+    if base then
+        for _,layer in fx.layers do
+            assert(layer.start&lt;layer.finish and layer.finish&lt;=finish,&quot;Bad timing on &quot;..layer.p.Name)
+            local p=layer.p
+            assert(p.Anchored and not p.CanCollide and not p.CanTouch and not p.CanQuery,p.Name)
+        end
+        for i=0,46 do sample(fx,i*.1) end
+        sample(fx,finish)
+        assert(#fx.folder:GetChildren()==0,&quot;Uncleared playback&quot;)
+        fx:setRate(0)
+    end
+    local count=peak(fx,shot.peak)
+    if base then
+        for _,layer in fx.layers do
+            for _,burst in layer.particles do
+                assert(burst[1].TimeScale==0,&quot;Particles still moving during pause&quot;)
+            end
+        end
+        fx:setRate(.25)
+        sample(fx,0)
+        assert(peak(fx,shot.peak)==count,&quot;Peak changed after rewind&quot;)
+        fx:setRate(1)
+    end
+    sample(fx,finish)
+    assert(#fx.folder:GetChildren()==0,&quot;Uncleared cast at 4.62 s&quot;)
+    return count
+end
+
+local function run(index,lite,base)
+    local shot=Atlas.get(index)
+    local holder=Instance.new(&quot;Folder&quot;)
+    local fx=Forge.new(&quot;Atlas test&quot;,origin,holder,1227,lite)
+    local ok,count=pcall(play,fx,shot,base)
+    fx:destroy()
+    if base then fx:destroy() end
+    local empty=#holder:GetChildren()==0
+    holder:Destroy()
+    if not ok then
+        error((&quot;Atlas index %d (%s) in %s: %s&quot;):format(index,shot.title,lite and &quot;Lite&quot; or &quot;Full&quot;,tostring(count)))
+    end
+    assert(empty,&quot;Destroy failed at atlas index &quot;..index)
+    return count
+end
+
+function Tests.bases()
+    -- With 15*5*4*4 possible tuples, exact decoding of every ID proves full coverage.
+    for id=1,1200 do verifyId(id) end
+    local full,lite=0,0
+    for i=1,15 do
+        full=math.max(full,run(i+4,false,true))
+        lite=math.max(lite,run(i+4,true,true))
+        task.wait()
+    end
+    return {families=15,casts=30,ids=1200,maxFullPeak=full,maxLitePeak=lite}
+end
+
+function Tests.batch(firstPreset,lastPreset,lite)
+    assert(integer(firstPreset,1200) and integer(lastPreset,1200) and firstPreset&lt;=lastPreset,&quot;Bad preset range&quot;)
+    assert(type(lite)==&quot;boolean&quot;,&quot;Choose true for Lite or false for Full&quot;)
+    local count,largest=0,0
+    for id=firstPreset,lastPreset do
+        verifyId(id)
+        local n=run(19+id,lite,false)
+        largest=math.max(largest,n)
+        count+=1
+        if count%3==0 then task.wait() end
+    end
+    return {first=firstPreset,last=lastPreset,casts=count,lite=lite and 1 or 0,maxPeak=largest}
+end
+
+return Tests
+</ProtectedString></Properties></Item> <Item class='ModuleScript' referent='Bolts'><Properties><string name='Name'>Bolts</string><ProtectedString name='Source'>-- Four projectiles. Every stroke, spark and smoke knot has an absolute-time pose.
+local F=require(script.Parent:WaitForChild(&quot;Forge&quot;))
+local C,A,V,rgb=CFrame.new,CFrame.Angles,Vector3.new,Color3.fromRGB
+local X,Y,Z,O=Vector3.xAxis,Vector3.yAxis,Vector3.zAxis,Vector3.zero
+local hot,gold,flame,scarlet=F.hot,rgb(255,177,18),rgb(255,71,4),rgb(255,9,38)
+local plum,violet,blue,ice=rgb(92,18,155),rgb(128,34,255),rgb(23,67,255),rgb(50,201,255)
+local function radial(a,r)
+    return V(0,r*math.cos(a),r*math.sin(a))
+end
+
+-- 02. The projectile moves on, but soot expands where the hot tip used to be.
+local function cinder(fx)
+    local hit=3.19
+    local function flight(t)
+        local d=hit-t
+        return V(-12.1+6.87*d,.86+2.92*d,-.71*d)
+    end
+    local function axis(t)
+        return C(flight(t))*F.roll(.402)*F.rot(.094)
+    end
+    local nose=fx:layer(&quot;White coal&quot;,axis,.03,hit+.08,.23,.11)
+    nose:ball(1.44,hot)
+    nose:halo(O,6.35,flame,.7)
+    nose:light(flame,4.35,15)
+    nose:stroke(-X*.92,X*4.1,.04,2.14,gold,1.42)
+    nose:stroke(-X*1.12,X*2.41,.03,1.15,hot,2.45)
+    for j=1,3 do
+        local layer=fx:layer(&quot;Turbulent sparks&quot;,function(t)
+            return axis(t)*A(t*(1.51+j*.43)+j,0,0)
+        end,.07*j,hit+.08*j,.32,.25)
+        for i=1,fx.lite and 6 or 13 do
+            local a=i*2.4
+            local p=radial(a,.45)+X*.29
+            local q=radial(a+.54,.55+(i%4)*.51)+X*(2.1+(i%5)*1.09+j)
+            layer:stroke(p,q,.21+(i%4)*.14,0,i%3==0 and gold or flame,1.13,.81,
+                X*1.44+radial(a,1.12),X*1.84-radial(a,.5))
+            if i%2==1 then layer:stroke(q,q+.54*X,.091,0,hot,2.13) end
+        end
+    end
+    for i=0,39 do
+        local birth=.02+i*.08
+        local center=flight(birth)
+        local a=2.4*i
+        local dir=radial(a,1.18)
+        local cool=rgb(48+i%3*11,26,38)
+        for j=1,fx.lite and 1 or 2 do
+            local drift=j==1 and dir or -dir
+            local puff=fx:layer(&quot;Rolling soot&quot;,function(_,u)
+                local f=F.ease(u/1.45)
+                local p=center+drift*(.26+f*1.21)+Y*(u*.87)+X*(.39*math.sin(a+u*3.05))
+                return C(p)*F.roll(a+u*1.84),.23+f
+            end,birth,math.min(birth+1.76,4.49),.095,.66)
+            puff:ball(j==1 and 2.62 or 1.94,cool,.94,Enum.Material.SmoothPlastic)
+            puff:arc(C(0,0,.71),.75,.2,2.5,.17,0,rgb(196,40,4),.62,.81)
+            local coal=fx:layer(&quot;Spent ember&quot;,function(_,u)
+                return C(center+drift*(.53+u*1.54)+Y*u*.89+Z*.75),.54+F.ease(u/.47)*.76
+            end,birth,birth+.82,.059,.52)
+            coal:ball(j==1 and 1.47 or .88,i%3==0 and gold or flame,.94)
+            if i%4==0 and j==1 then
+                puff:burst(&quot;smoke_main&quot;,cool,6,4.17,3.85,1.51,0,.72,72,1)
+            end
+        end
+    end
+    local strike=flight(hit)
+    local l=fx:layer(&quot;Coal shower&quot;,F.at(C(strike)),hit,4.47,.012,.87)
+    l:light(flame,6,21)
+    l:star(C(),2.5,gold,2.66,1.64)
+    l:burst(&quot;fire_main&quot;,flame,19,3.54,11,.96,.64,.76,78,-9)
+    F.spark(fx,strike,gold,hit,1.25,6.32,6.9,19)
+end
+
+-- 05. The rings are stationary in world space. Each opens as the lance reaches it.
+local function needle(fx)
+    local y=5.48
+    local function x(t) return -12.6+10.85*math.max(0,t-.36) end
+    local function path(t) return C(x(t),y,0) end
+    local tip=fx:layer(&quot;Garnet spear&quot;,function(t)
+        return path(t),.09+.91*F.ease(t/1.29)
+    end,.01,3.47,.12,.43)
+    tip:light(scarlet,5.7,16)
+    tip:halo(-X*1.02,5.26,scarlet,.58)
+    tip:stroke(O,-X*14,.12,.63,scarlet,1.92)
+    tip:stroke(O,-X*14,.23,.032,hot,2.44)
+    tip:star(C(-.94,0,0),.68,hot,2.58,2.46)
+    for i=1,4 do
+        local r=radial(i*math.pi*.5,1)
+        local edge=-X*3.16+r*1.34
+        tip:stroke(edge,O,.26,.02,scarlet,1.96)
+        tip:stroke(edge,-X*2.01,.23,.07,scarlet,1.99)
+        tip:stroke(-X*2.53+r*.67,O,.11,0,hot,2.47)
+    end
+    for j=1,fx.lite and 3 or 5 do
+        local a=j*2.4
+        local l=fx:layer(&quot;Crimson discharge&quot;,function(t)
+            return path(t)*A(a+t*(j%2==1 and 3.61 or -4.63),0,0),F.ease(t/1.33)
+        end,.15+j*.04,3.71,.3,.58)
+        local p=-X*1.75
+        for i=1,16 do
+            local r=math.sin(i*2.65+j)*.44+1.03
+            local q=-X*(1.83+i*.89)+radial(i*.62,r)
+            l:stroke(p,q,.084,.037,scarlet,2.02,.86)
+            if i%3==0 then
+                l:stroke(p,q+radial(i*.58,.69),.071,0,scarlet,1.81)
+                l:stroke(q,q-X*2.13,.054,0,hot,1.82,.87)
+            end
+            p=q
+        end
+    end
+    for j=0,5 do
+        local gate=-10+j*4.13
+        local onset=.36+(gate+12.6)/10.85
+        local r=2.05+(j%3)*.49
+        local l=fx:layer(&quot;Breach hoop&quot;,function(t)
+            local u=t-onset
+            return C(gate,y,0)*F.rot(1.27-.23*math.sin(t*3.5+j))*F.roll(t*2.62),
+                .14+.79*F.smooth((u+.42)/.4)+.39*F.ease(u/.41)
+        end,onset-.43,onset+1.49,.29,.82)
+        l:ring(C(),r,.127,plum,1.24)
+        for i=1,4 do
+            local a=i*math.pi*.5
+            l:arc(C(),r,a,1.1,.173,0,violet,1.5,.93)
+            l:arc(C(),r*.79,a+.32,.75,.082,.013,scarlet,1.71)
+            l:stroke(F.roll(a)*X*r,F.roll(a)*X*(r+.57),.14,0,scarlet,1.96)
+        end
+        local shock=fx:layer(&quot;Pierced seal&quot;,function(_,u)
+            return C(gate,y,0)*F.rot(1.27),F.ease(u/.47)
+        end,onset,onset+.77,.035,.49)
+        for i=1,fx.lite and 8 or 16 do
+            local d=F.roll(i*2.4)*X
+            shock:stroke(d*r,d*(r+1.14+i%4*.39)-Z*(i%3),.118,0,i%3==0 and hot or scarlet,2.17)
+        end
+    end
+end
+
+-- 08. Each taper has a separate curling tip and rolls around the line of travel.
+local function pyre(fx)
+    local hit=3.09
+    local function path(t)
+        local d=hit-t
+        return C(-8.81+4.86*d,1.38+3.31*d,.42-.62*d)*F.roll(.598)*F.rot(.103)
+    end
+    local head=fx:layer(&quot;Sun drop&quot;,function(t)
+        return path(t),(.94+.059*math.cos(t*12))*F.ease(t/.73)
+    end,.01,hit+.14,.25,.17)
+    head:ball(3.43,hot)
+    head:halo(O,8.6,flame,.75)
+    head:light(gold,5.26,18)
+    for row=1,3 do
+        local hue=({flame,gold,hot})[row]
+        for j=1,fx.lite and 6 or 11 do
+            local a=j*2.4+row
+            local n=10.5-row*1.41+math.cos(a*3.6)*1.86
+            local r=2.68-row*.41
+            local l=fx:layer(&quot;Twisting flame&quot;,function(t)
+                local roll=a+(.7+.23*row)*t+.33*math.sin(t*5.3+j)
+                local flicker=.91+.113*math.sin(t*6.71+a)
+                return path(t)*A(roll,0,0),flicker*F.ease(t/.92)
+            end,.037*row,hit+.27,.17,.41)
+            local p=V(-1.34,.43,0)
+            local q=V(1.14,r,.19)
+            local m=V(n*.68,r-.56,.13)
+            local tip=V(n,r+.34*math.cos(a),.74)
+            l:stroke(p,q,.28,1.13,hue,1.19,.93,Y*1.52,X*1.67)
+            l:stroke(q,m,1.14,.49,hue,1.08,.92,V(1.42,-.24,.57),V(1.16,.74,.52))
+            l:stroke(m,tip,.52,0,hue,1.26,.92,V(.84,.96,0),V(1.08,-.86,.48))
+            l:stroke(m+Y*.44,tip+X*.93,.126,0,hue,1.6,.88,X*1.07,V(.85,-.55,.44))
+            if row==1 then
+                l:stroke(q+Y*.51,tip+X*.43,.076,0,flame,1.82,.93,V(3,1.65,.42),V(2.61,2,0))
+                l:stroke(tip+X*.34,tip+X*1.16,.16,0,gold,2.21)
+            end
+        end
+    end
+    local impact=path(hit).Position
+    F.wave(fx,V(impact.X,.14,impact.Z),7.17,flame,hit,1.29)
+    F.spark(fx,impact,flame,hit,1.42,5.77,7.65,20)
+    local flare=fx:layer(&quot;Flameout&quot;,F.at(C(impact)),hit,4.44,.02,1.06)
+    flare:star(C(),3.67,hot,2.84,1.48)
+    flare:light(flame,7.94,18)
+    flare:burst(&quot;fire_main&quot;,gold,26,4.4,12,1.12,.57,.67,45,4)
+end
+
+-- 12. A steady four-point core glides ahead of rotating violet ribbons.
+local function wish(fx)
+    local function flight(t)
+        local u=1.87-t
+        return C(-2.89+5.36*u,5.29+3.77*u+1.74*math.max(0,-u-1)^2,-.61*u)
+    end
+    local star=fx:layer(&quot;Compass star&quot;,function(t)
+        return flight(t)*F.roll(.12+.13*math.sin(3.5*t)),.91+.09*math.cos(t*7.61)
+    end,.07,3.39,.24,.45)
+    star:halo(O,6.28,gold,.64)
+    star:light(gold,4.47,13.71)
+    star:star(C(),2.94,gold,1.94,.84)
+    star:star(C(),2.26,hot,2.83,.82)
+    star:ball(.98,hot)
+    for j=0,3 do
+        local cf=F.roll(j*math.pi*.5)
+        for _,s in {-1,1} do
+            star:stroke(cf*V(.12,s*.82,0),cf*X*2.67,.31,0,gold,1.56,.92,cf.RightVector*.37,cf.RightVector*1.91)
+        end
+    end
+    for j=1,fx.lite and 4 or 7 do
+        local hue=({blue,plum,violet,blue,ice,violet,scarlet})[j]
+        local l=fx:layer(&quot;Stardust braid&quot;,function(t)
+            return flight(t)*F.roll(.613)*F.rot(.094)*A(t*(1.65+j*.12)+j*2.4,0,0),F.ease(t/1.58)
+        end,.11+.034*j,3.75,.33,.81)
+        local p=O
+        for i=1,8 do
+            local q=X*(i*1.76)+radial(i*.98+j,.69+.37*math.cos(i*2.82+j))
+            local w=(1.06-i/9)*(j==5 and .15 or .46)
+            l:stroke(p,q,w,w*.88,hue,1.01,.82,X*.83+Y*.58,X*.71-Y*.47)
+            l:stroke(q+Y*.38,q+Y*.56+X*.81,.085,0,hue,1.83,.8)
+            p=q
+        end
+    end
+    -- Freed specks drift from the position of the star when they were released.
+    for i=1,fx.lite and 38 or 82 do
+        local start=.09+((i*37)%83)*.037
+        local a=i*2.41
+        local origin=flight(start).Position
+        local r=.082+.26*(.5+.5*math.sin(i*3.67))^3
+        local velocity=V(math.cos(a)*.96,math.sin(a)*2.11,math.cos(a*2)*1.48)
+        local hue=({ice,gold,violet,scarlet,blue})[i%5+1]
+        local l=fx:layer(&quot;Loose stardust&quot;,function(_,u)
+            return C(origin+velocity*u-Y*(u*u*.62))*F.roll(a+u*1.63),.84+.16*math.cos(u*9+a)
+        end,start,math.min(4.52,start+1.83),.16,.96)
+        if i%5==0 then l:star(C(),r*1.67,hue,2.47)
+        else l:stroke(-X*r,X*r,r*.63,.015,hue,2.4) end
+    end
+end
+
+return {
+    [2]={title=&quot;Cinderfall&quot;,build=cinder,accent=flame,peak=1.86,focus=6.16,height=17.5,tilt=.14,bloom=.26},
+    [5]={title=&quot;Garnet Lance&quot;,build=needle,accent=scarlet,peak=2.09,focus=5.46,height=15.7,tilt=.097,bloom=.27},
+    [8]={title=&quot;Pyre&quot;,build=pyre,accent=gold,peak=1.94,focus=6.42,height=17.92,tilt=.13,bloom=.18},
+    [12]={title=&quot;Wishing Star&quot;,build=wish,accent=violet,peak=1.87,focus=6.8,height=18.37,tilt=.12,bloom=.29},
+}
 </ProtectedString></Properties></Item> <Item class='ModuleScript' referent='Daybreak'><Properties><string name='Name'>Daybreak</string><ProtectedString name='Source'>-- 100 · An eclipse opens two fans of moving blades. No external mesh or texture IDs.
 local F=require(script.Parent.Forge)
 local V,C,A,rgb=Vector3.new,CFrame.new,CFrame.Angles,Color3.fromRGB
@@ -536,6 +1087,226 @@ function F.fork(l,a,b,c,rng,w)
     end
 end
 return F
+</ProtectedString></Properties></Item> <Item class='ModuleScript' referent='Library'><Properties><string name='Name'>Library</string><ProtectedString name='Source'>-- A visual index and a four-part preset picker with immediate playback.
+local rs=script.Parent
+local Atlas=require(rs:WaitForChild(&quot;Atlas&quot;))
+local Sheet=require(rs:WaitForChild(&quot;Sheet&quot;))
+local rgb,S=Color3.fromRGB,UDim2.fromScale
+local ice,white,muted=rgb(121,224,255),rgb(246,248,255),rgb(177,189,221)
+local dark,base,edge=rgb(10,12,30),rgb(27,34,62),rgb(80,92,143)
+local violet=rgb(161,152,255)
+local function frame(parent,name,x,y,w,h,col)
+    local f=Instance.new(&quot;Frame&quot;)
+    f.Name,f.Position,f.Size=name,S(x,y),S(w,h)
+    f.BorderSizePixel=0
+    f.BackgroundTransparency=col and 0 or 1
+    f.BackgroundColor3=col or base
+    f.Parent=parent
+    return f
+end
+local function style(b,radius)
+    Instance.new(&quot;UICorner&quot;,b).CornerRadius=UDim.new(0,radius or 9)
+    local line=Instance.new(&quot;UIStroke&quot;)
+    line.Thickness,line.Color,line.Transparency=1,edge,.41
+    line.ApplyStrokeMode=Enum.ApplyStrokeMode.Border
+    line.Parent=b
+end
+local function label(parent,name,text,x,y,w,h,sz,col,kind)
+    local b=Instance.new(kind or &quot;TextLabel&quot;)
+    b.Name,b.Text,b.Position,b.Size=name,text,S(x,y),S(w,h)
+    b.TextScaled,b.Font,b.TextColor3=true,Enum.Font.GothamBold,col or white
+    b.BackgroundColor3,b.BackgroundTransparency=base,kind and 0 or 1
+    b.BorderSizePixel=0
+    local cap=Instance.new(&quot;UITextSizeConstraint&quot;,b)
+    cap.MaxTextSize=sz
+    if kind then style(b) end
+    b.Parent=parent
+    return b
+end
+local function button(parent,name,text,x,y,w,h,fn,sz)
+    local b=label(parent,name,text,x,y,w,h,sz or 15,white,&quot;TextButton&quot;)
+    b.Activated:Connect(fn)
+    return b
+end
+local function active(b,on,color)
+    b.BackgroundColor3=on and (color or ice) or base
+    b.TextColor3=on and dark or white
+end
+
+return function(gui,hud,action,get)
+    local ui={}
+    local board
+    local screen=frame(gui,&quot;Index&quot;,0,0,1,1)
+    local picker=frame(gui,&quot;Picker&quot;,0,0,1,1)
+    local list=frame(screen,&quot;Gallery&quot;,.025,.136,.95,.853)
+    local controls=frame(picker,&quot;Dock&quot;,.5,.994,.97,.397,dark)
+    controls.AnchorPoint=Vector2.new(.5,1)
+    Instance.new(&quot;UISizeConstraint&quot;,controls).MaxSize=Vector2.new(924,260)
+    style(controls,14)
+    screen.Visible,picker.Visible=false,false
+    local f,s,m,p=1,1,1,1
+    local cells={}
+    local choose=false
+    local oldPage=false
+    local preview=label(picker,&quot;PresetTitle&quot;,&quot;&quot;,.037,.032,.58,.094,22,white)
+    preview.TextXAlignment=Enum.TextXAlignment.Left
+    local info=label(picker,&quot;PresetInfo&quot;,&quot;&quot;,.037,.123,.51,.061,13,ice)
+    info.TextXAlignment=Enum.TextXAlignment.Left
+    local input=label(controls,&quot;ID&quot;,&quot;&quot;,0,0,0,0,16,ice,&quot;TextBox&quot;)
+    input.Position,input.Size=S(.596,.058),S(.102,.181)
+    input.PlaceholderText=&quot;1–1200&quot;
+    input.ClearTextOnFocus=true
+    input.BackgroundColor3=rgb(7,10,25)
+    local previous={}
+    local familyButton
+    local function clear()
+        if board then board:destroy() board=nil end
+        screen.Visible,picker.Visible,hud.Visible=false,false,true
+    end
+    local function mix(play)
+        local id=Atlas.id(f,s,m,p)
+        local shot=Atlas.get(id+19)
+        input.Text=tostring(id)
+        input.TextColor3=ice
+        familyButton.Text=string.format(&quot;%02d    %s&quot;,f,shot.title)
+        preview.Text=string.format(&quot;P%04d    /    %s&quot;,id,shot.title)
+        info.Text=shot.style
+        info.TextColor3=shot.accent
+        for k,items in previous do
+            local value=({s,m,p})[k]
+            for i,b in items do
+                active(b,i==value,k==3 and Atlas.swatches[i] or (k==1 and ice or violet))
+            end
+        end
+        if play then action(&quot;Shot&quot;,id+19) end
+    end
+    function ui:remix(keep)
+        clear()
+        if not keep then
+            local index=get()
+            if index&gt;19 then f,s,m,p=Atlas.decode(index-19)
+            elseif index&gt;4 then f=index-4 end
+        end
+        hud.Visible,picker.Visible=false,true
+        mix(true)
+    end
+    local function selectTile(i)
+        clear()
+        if choose then f=i ui:remix(true)
+        else action(&quot;Shot&quot;,oldPage and i or i+4) end
+    end
+    for j=1,15 do
+        local tile=button(list,&quot;FX&quot;..j,&quot;&quot;,0,0,0,0,function() selectTile(j) end)
+        tile.BackgroundTransparency=1
+        tile.UIStroke.Transparency=.81
+        tile.MouseEnter:Connect(function() tile.UIStroke.Color=ice tile.UIStroke.Transparency=.14 end)
+        tile.MouseLeave:Connect(function() tile.UIStroke.Color=edge tile.UIStroke.Transparency=.81 end)
+        label(tile,&quot;Tag&quot;,&quot;&quot;,.018,.039,.156,.111,13,ice)
+        local name=label(tile,&quot;Caption&quot;,&quot;&quot;,.02,.786,.96,.174,16,white)
+        name.TextStrokeTransparency=.4
+        cells[j]=tile
+    end
+    local function arrange()
+        local cols=oldPage and 2 or (list.AbsoluteSize.X&gt;list.AbsoluteSize.Y and 5 or 3)
+        local rows=oldPage and 2 or 15/cols
+        for i,tile in cells do
+            tile.Visible=not oldPage or i&lt;=4
+            if tile.Visible then
+                local shot=oldPage and Atlas.original[i] or Atlas.sheet[i]
+                tile.Position=S(((i-1)%cols+.021)/cols,(math.floor((i-1)/cols)+.026)/rows)
+                tile.Size=S(.958/cols,.948/rows)
+                tile.Tag.Text=string.format(&quot;%02d&quot;,i)
+                tile.Tag.TextColor3=shot.accent:Lerp(white,.34)
+                tile.Caption.Text=shot.title
+            end
+        end
+    end
+    list:GetPropertyChangedSignal(&quot;AbsoluteSize&quot;):Connect(arrange)
+    local header=frame(screen,&quot;Header&quot;,.029,.017,.942,.096)
+    local heading=label(header,&quot;Heading&quot;,&quot;&quot;,0,0,.373,1,20,white)
+    heading.TextXAlignment=Enum.TextXAlignment.Left
+    local tabs={}
+    function ui:gallery(old,selecting)
+        clear()
+        oldPage,choose=old==true,selecting==true
+        heading.Text=choose and &quot;CHOOSE AN EFFECT&quot; or &quot;AFTERSHOCK   /   ATLAS&quot;
+        hud.Visible,screen.Visible=false,true
+        tabs[2].Visible=not choose
+        active(tabs[1],not oldPage)
+        active(tabs[2],oldPage)
+        arrange()
+        board=Sheet.new(cells,oldPage)
+    end
+    function ui:close()
+        local wasSelecting=choose and screen.Visible
+        clear()
+        if wasSelecting then ui:remix(true) end
+    end
+    tabs[1]=button(header,&quot;Sheet&quot;,&quot;Effects  ·  15&quot;,.39,.12,.16,.76,function() ui:gallery(false,choose) end)
+    tabs[2]=button(header,&quot;Classics&quot;,&quot;Originals  ·  4&quot;,.563,.12,.16,.76,function() ui:gallery(true) end)
+    button(header,&quot;Presets&quot;,&quot;Presets  ·  1,200&quot;,.736,.12,.165,.76,function() ui:remix(choose) end)
+    button(header,&quot;Close&quot;,&quot;Close&quot;,.914,.12,.086,.76,function() ui:close() end)
+    local strip=frame(hud,&quot;Quick&quot;,.638,.041,.334,.078)
+    Instance.new(&quot;UISizeConstraint&quot;,strip).MaxSize=Vector2.new(420,41)
+    local index=button(strip,&quot;Browse&quot;,&quot;Effects&quot;,0,0,.32,1,function() ui:gallery() end)
+    active(index,true)
+    button(strip,&quot;Presets&quot;,&quot;Presets&quot;,.338,0,.32,1,function() ui:remix() end)
+    local function surprise()
+        f,s,m,p=Atlas.decode(math.random(1,1200))
+        if picker.Visible then mix(true) else action(&quot;Shot&quot;,19+Atlas.id(f,s,m,p)) end
+    end
+    button(strip,&quot;Random&quot;,&quot;Shuffle&quot;,.677,0,.323,1,surprise)
+    local function jump()
+        local id=tonumber(input.Text:match(&quot;^%s*[Pp]?(%d+)%s*$&quot;))
+        if not id or id&lt;1 or id&gt;1200 then
+            input.Text,input.TextColor3=&quot;1–1200&quot;,rgb(255,144,129)
+            return
+        end
+        f,s,m,p=Atlas.decode(id)
+        mix(true)
+    end
+    input.FocusLost:Connect(function(enter) if enter then jump() end end)
+    local function cycle(d)
+        f=(f-1+d)%15+1
+        mix(true)
+    end
+    button(controls,&quot;Prev&quot;,&quot;&lt;&quot;,.016,.058,.059,.181,function() cycle(-1) end,18)
+    familyButton=button(controls,&quot;Family&quot;,&quot;&quot;,.085,.058,.309,.181,function() ui:gallery(false,true) end)
+    button(controls,&quot;Next&quot;,&quot;&gt;&quot;,.404,.058,.059,.181,function() cycle(1) end,18)
+    label(controls,&quot;Hint&quot;,&quot;ID&quot;,.505,.064,.082,.16,14,muted)
+    button(controls,&quot;Go&quot;,&quot;Go&quot;,.71,.058,.078,.181,jump)
+    button(controls,&quot;Random&quot;,&quot;Shuffle&quot;,.8,.058,.183,.181,surprise)
+    for k,group in {Atlas.shapes,Atlas.motions,Atlas.palettes} do
+        local y=.282+.239*(k-1)
+        local tag=label(controls,&quot;Axis&quot;..k,({&quot;SHAPE&quot;,&quot;MOTION&quot;,&quot;COLOR&quot;})[k],.026,y,.123,.187,12,muted)
+        tag.TextXAlignment=Enum.TextXAlignment.Left
+        previous[k]={}
+        for j,name in group do
+            local w=.84/#group
+            local b=button(controls,&quot;Option&quot;..k..&quot;_&quot;..j,name,.153+w*(j-1),y,w-.011,.187,function()
+                if k==1 then s=j elseif k==2 then m=j else p=j end
+                mix(true)
+            end,14)
+            previous[k][j]=b
+        end
+    end
+    local previewNav=frame(picker,&quot;Actions&quot;,.682,.035,.287,.079)
+    Instance.new(&quot;UISizeConstraint&quot;,previewNav).MaxSize=Vector2.new(365,43)
+    button(previewNav,&quot;Peak&quot;,&quot;Peak&quot;,0,0,.32,1,function() action(&quot;Peak&quot;) end)
+    button(previewNav,&quot;Replay&quot;,&quot;Replay&quot;,.34,0,.32,1,function() action(&quot;Shot&quot;,get()) end)
+    active(button(previewNav,&quot;Use&quot;,&quot;Use&quot;,.68,0,.32,1,function() clear(); action(&quot;Shot&quot;,get()) end),true)
+    function ui:board(cam)
+        if board then board:draw(cam) return true end
+        return false
+    end
+    function ui:picking() return picker.Visible end
+    function ui:isOpen() return screen.Visible or picker.Visible end
+    function ui:advance(d)
+        f,s,m,p=Atlas.decode((Atlas.id(f,s,m,p)-1+d)%1200+1)
+        mix(true)
+    end
+    return ui
+end
 </ProtectedString></Properties></Item> <Item class='ModuleScript' referent='Parallax'><Properties><string name='Name'>Parallax</string><ProtectedString name='Source'>-- 075 · A single trajectory changes direction on contact with an energy blade.
 local F=require(script.Parent.Forge)
 local C,V,A,rgb=CFrame.new,Vector3.new,CFrame.Angles,Color3.fromRGB
@@ -656,6 +1427,903 @@ local function parry(fx)
     F.wave(fx,Y*.2,10.81,cyan,hit,.93)
 end
 return {title=&quot;Parallax&quot;,accent=red,build=parry,peak=2.136,focus=5.26,height=22.58,tilt=.23,bloom=.26,track=track,hit=hit}
+</ProtectedString></Properties></Item> <Item class='ModuleScript' referent='Sheet'><Properties><string name='Name'>Sheet</string><ProtectedString name='Source'>-- Peak poses in a common 3D view above the arena. Nothing is pre-rendered.
+local F=require(script.Parent:WaitForChild(&quot;Forge&quot;))
+local A=require(script.Parent:WaitForChild(&quot;Atlas&quot;))
+local light=game:GetService(&quot;Lighting&quot;)
+local C,V=CFrame.new,Vector3.new
+local Sheet={}
+local function makeBackdrop()
+    local p=Instance.new(&quot;Part&quot;)
+    p.Name=&quot;Preview wall&quot;
+    p.Anchored,p.CanCollide,p.CanTouch,p.CanQuery,p.CastShadow=true,false,false,false,false
+    p.Material=Enum.Material.Neon
+    p.Color=Color3.fromRGB(10,9,30)
+    p.Size=V(1400,1024,1)
+    p.CFrame=C(0,1000,-396)
+    p.Parent=workspace
+    return p
+end
+function Sheet.new(cells,old)
+    local entries={}
+    local wall=makeBackdrop()
+    local fogStart,fogEnd=light.FogStart,light.FogEnd
+    light.FogStart,light.FogEnd=395,499
+    for i,cell in cells do
+        if cell.Visible then
+            local shot=old and A.original[i] or A.sheet[i]
+            local fx=F.new(shot.title,CFrame.identity,workspace,1227,true)
+            shot.build(fx)
+            -- The preview wall has no floor to mask the underside of a sphere.
+            if not old and (i==3 or i==6 or i==7) then
+                for _,l in fx.layers do
+                    if l.p.Name==&quot;Containment&quot; or l.p.Name==&quot;Rose glass&quot; or l.p.Name==&quot;Heat mirage&quot; then
+                        l.cover=0
+                        local canopy=fx:layer(&quot;Canopy&quot;,F.at(C(0,.21,-.7)),0,4,.01,.13)
+                        local radius=l.sphere*.5
+                        for z=1,10 do
+                            canopy:arc(C(),radius*(z-.5)/10,0,math.pi,
+                                radius*.11,radius*.11,l.p.Color,.53,.19+.28*z/10)
+                        end
+                        break
+                    end
+                end
+            end
+            fx:setRate(0)
+            table.insert(entries,{fx=fx,shot=shot,cell=cell,slot=i})
+        end
+    end
+    local view=C(0,1000,0)
+    local lastSize
+    local board={}
+    function board:draw(cam)
+        cam.CameraType=Enum.CameraType.Scriptable
+        cam.FieldOfView=24
+        cam.CFrame=view
+        cam.Focus=view*C(0,0,-135)
+        if cam.ViewportSize==lastSize then return end
+        lastSize=cam.ViewportSize
+        for _,item in entries do
+            local shot,cell=item.shot,item.cell
+            local size=cell.AbsoluteSize
+            if size.Y&lt;5 then lastSize=nil; continue end
+            local pixel=cell.AbsolutePosition+size*Vector2.new(.50,.422)
+            local ray=cam:ScreenPointToRay(pixel.X,pixel.Y)
+            local padding=old and 1.17 or ({1.32,1.02,.95,1.12,1,1.07,1.13,1.04,1.12,1.1,1.03,1.18,1.26,1.11,1.19})[item.slot]
+            local span=math.max(shot.height*padding,28*size.Y/size.X)
+            local depth=span*cam.ViewportSize.Y/(2*math.tan(math.rad(12))*size.Y)
+            local at=view.Position+ray.Direction*depth
+            local facing=CFrame.lookAt(at,view.Position)*CFrame.Angles(0,math.pi,0)
+            local tilt=CFrame.lookAt(V(.094,shot.tilt,1),V(0,0,0)).Rotation:Inverse()
+            item.fx.origin=facing*tilt*C(0,-shot.focus,0)
+            item.fx:seek(shot.peak)
+        end
+    end
+    function board:destroy()
+        for _,i in entries do i.fx:destroy() end
+        wall:Destroy()
+        light.FogStart,light.FogEnd=fogStart,fogEnd
+    end
+    return board
+end
+return Sheet
+</ProtectedString></Properties></Item> <Item class='ModuleScript' referent='Specters'><Properties><string name='Name'>Specters</string><ProtectedString name='Source'>-- The three asymmetric travelling effects on the bottom of the reference sheet.
+local F=require(script.Parent:WaitForChild(&quot;Forge&quot;))
+local C,V,A,rgb=CFrame.new,Vector3.new,CFrame.Angles,Color3.fromRGB
+local X,Y,Z,O=Vector3.xAxis,Vector3.yAxis,Vector3.zAxis,Vector3.zero
+local lime,jade,black=rgb(130,255,28),rgb(7,135,40),rgb(5,4,15)
+local cyan,blue,plum,white=rgb(21,221,255),rgb(33,58,255),rgb(181,39,255),rgb(217,252,255)
+local sun,coral=rgb(255,172,21),rgb(255,65,29)
+
+local function current(fx)
+    local rng=fx.rng
+    local function path(x)
+        return V(-9+18*x,3+5.55*math.sin(math.pi*x)+.8*math.sin(2*math.pi*x),-1.74*math.sin(x*5+.8))
+    end
+    -- Advancing, braided taper. Each band is a cubic in 3D with a hand-set tangent.
+    local n=fx.lite and 12 or 19
+    local function bend(x,t,k)
+        local a=x*10+3.1*t+k
+        local r=(1-.82*x)
+        return path(x)+V(0,math.sin(a)*r,math.cos(a)*r)
+    end
+    for j=1,n do
+        local x0=(j-1)/n
+        local x1=j/n
+        local start=.04+1.13*x0
+        local band=fx:layer(&quot;Braided current&quot;,function(t,u)
+            local advance=F.ease(u/.14)
+            local p=path(x0)
+            local around=(t-1.8)*.27
+            return F.rot(around)*C(p)*A(t*1.36-2.44,0,0)*C(-p),1,.79+.16*advance
+        end,start,2.69+1.31*x1,.1,.56)
+        for k=0,(fx.lite and 3 or 6) do
+            local angle=k*2.4
+            local a,b=bend(x0,1.8,angle),bend(x1,1.8,angle)
+            local da=(bend(x0+.005,1.8,angle)-bend(x0-.005,1.8,angle))/(.03*n)
+            local db=(bend(x1+.005,1.8,angle)-bend(x1-.005,1.8,angle))/(.03*n)
+            local w=k==0 and 1.23 or k&lt;3 and .72 or .22
+            local col=k==0 and blue or k%2==0 and cyan or blue
+            band:stroke(a,b,w*(1.01-x0),w*(1.01-x1),col,k==0 and 1.4 or 1.09,.85,da,db,6)
+            band:stroke(a,b,.077*(1-x0),.077*(1-x1),k%2==0 and white or cyan,1.99,.95,da,db,6)
+        end
+    end
+    for j=1,6 do
+        local l=fx:layer(&quot;Surface discharge&quot;,function(t)
+            return F.rot((t-1.8)*.27)*C(0,.16*math.sin(t*11+j),0)
+        end,.64+.285*j,1.48+.285*j,.084,.28)
+        local last
+        for i=0,34 do
+            local x=i/34
+            local v=path(x)+V(0,math.sin(x*17+j)*1.22+rng:NextNumber(-.37,.37),math.cos(x*17+j)*1.9)
+            if last then
+                l:stroke(last,v,.19,.11,plum,1.6)
+                l:stroke(last,v,.059,.043,white,2.3)
+                if i%7==3 then l:stroke(v,v+V(.35,1.01,-.15),.064,0,white,1.95) end
+            end
+            last=v
+        end
+    end
+    for i=0,1 do
+        local pos=path(i)
+        local t0=.08+1.13*i
+        local coil=fx:layer(&quot;Induction&quot;,function(t,u)
+            return F.rot((t-1.8)*.27)*C(pos)*A(-.34,.93,0)*F.roll(t*4),F.ease(u/.37)*(1-.19*i)
+        end,t0,3.19+i*.87,.14,.66)
+        coil:star(C(),1.31,white,2.55)
+        coil:light(cyan,3.1,11)
+        for k=1,5 do
+            coil:arc(A(k*.22,.1*k,0),2,k*1.26,2.12,.26,0,k%2==1 and cyan or blue,1.92,.98,.32,-1.1)
+        end
+    end
+    F.spark(fx,path(1),cyan,2.78,1.32,4.64,4.91,13)
+end
+
+local function flight(t)
+    local s=t-1.93
+    return V(-3.52-4*s-1.7*s^3,5.4-1.21*s+.43*math.sin(t*3),.71*math.sin(t*2))
+end
+local function tail(fx,venom)
+    local rng=fx.rng
+    local width=venom and 1.81 or 2.12
+    local a,b,c=venom and jade or coral,venom and lime or sun,venom and rgb(4,50,32) or plum
+    for k=1,4 do
+        local l=fx:layer(&quot;Wind sheath&quot;,function(t,u)
+            return C(flight(t))*F.roll(.46+.043*math.sin(t*3))*A(.28*t*(k%2==0 and 1 or -1),0,0),F.ease(u/.68)
+        end,k*.032,3.73+.084*k,.18,.54)
+        for i=1,(fx.lite and 6 or 13) do
+            local r=rng:NextNumber(.61,width)
+            local p=A(i*1.36+k,0,0)*Y*r
+            local size=rng:NextNumber(6.38,17.4)
+            local q=X*size+V(0,math.cos(i)*1.56,math.sin(i)*1.44)
+            local da=X*(size*.38)+p
+            local db=X*2.13-p*1.84
+            local col=i%3==0 and b or k%2==1 and a or c
+            l:stroke(p,q,rng:NextNumber(.18,.69),0,col,venom and .54 or .68,.72,da,db)
+            l:stroke(p,q,.071,.009,col,1.89,.93,da,db)
+            if i%2==0 then
+                local tip=p+X*rng:NextNumber(3.3,12.17)
+                l:stroke(tip,tip+X*rng:NextNumber(.47,1.64),.115,0,b,1.82)
+            end
+        end
+    end
+    for j=1,4 do
+        local sparkle=fx:layer(&quot;Slipstream&quot;,function(t,u)
+            return C(flight(t))*F.roll(.46)*C(u*1.79,0,0),F.ease(u/.53)
+        end,j*.41,3.31+j*.22,.24,.79)
+        for i=1,5 do
+            local v=V(rng:NextNumber(-1.31,11.46),rng:NextNumber(-3.54,3.51),rng:NextNumber(-1.51,1.51))
+            sparkle:star(C(v),rng:NextNumber(.089,.31),i==3 and white or b,2.26)
+        end
+    end
+end
+local function wraith(fx)
+    tail(fx,true)
+    local function skull(t)
+        return C(flight(t))*F.rot(-.41+.13*math.cos(t*4))*F.roll(-.17+.094*math.sin(t*5)),.98+.052*math.cos(t*3.5)
+    end
+    local function bone(name,offset,size,col,shape)
+        return F.solid(fx,name,function(t)
+            local cf,s=skull(t)
+            return cf*C(offset.Position*s)*offset.Rotation,s
+        end,.08,3.84,size,col,Enum.Material.Neon,shape,.22,.41)
+    end
+    local dark=rgb(9,28,16)
+    local skullcap=bone(&quot;Cranium&quot;,C(0,.5,0),V(3.69,3.69,3.69),dark,Enum.PartType.Ball)
+    skullcap:arc(C(0,0,.27),1.86,-.49,3.8,.14,.058,lime,1.59)
+    skullcap:light(jade,2.2,9)
+    bone(&quot;Palate&quot;,C(0,-.61,.86),V(2.31,.92,1.21),dark)
+    bone(&quot;Mandible&quot;,C(0,-1.85,1.02)*A(.3,0,0),V(2.21,.42,1.26),dark)
+    for _,s in {-1,1} do
+        local eye=bone(&quot;Socket&quot;,C(.77*s,.38,1.53),V(1.39,1.39,1.39),black,Enum.PartType.Ball)
+        eye:arc(A(0,.37*s,0),.69,.12,2.87,.072,.026,jade,1.3)
+        local iris=bone(&quot;Venom&quot;,C(.76*s,.36,2.15)*F.roll(.27*s),V(.59,.37,.25),lime)
+        iris:star(C(0,0,.16),.41,white,1.97,1.23)
+        bone(&quot;Brow&quot;,C(.85*s,.97,1.88)*F.roll(.36*s),V(1.72,.22,.43),dark)
+        eye:stroke(V(-s*.46,.16,.46),V(s*.51,.33,.52),.054,0,jade,1.2)
+        local cheek=bone(&quot;Cheek&quot;,C(1.28*s,-.55,1.21)*F.roll(.38*s),V(.65,.49,.85),dark)
+        cheek:stroke(s*X*.29,s*X*.04-Y*.86,.13,0,lime,1.5)
+        skullcap:stroke(V(.19*s,-.81,1.46),V(.22*s,-1.19,1.52),.07,.29,black,0)
+        for i=1,3 do
+            local x=s*(i-.5)*.33
+            bone(&quot;Fang&quot;,C(x,-1.14,1.52),V(.194,i==3 and .61 or .26,.21),rgb(48,104,28))
+            bone(&quot;Fang&quot;,C(x,-1.57,1.57),V(.19,.18,.21),rgb(28,85,12))
+        end
+        for i=1,4 do
+            local p=V(1.42*s,1-i*.51,-.42)
+            local q=V(3.37*s,2.44-i*.54,-4.2)
+            skullcap:stroke(p,q,.44,0,jade,1.13,.92,X*s*1.97,-Z*2)
+            skullcap:stroke(p,q,.088,0,lime,2,.95,X*s*1.97,-Z*2)
+        end
+    end
+end
+local function eclipse(fx)
+    tail(fx,false)
+    local function comet(t)
+        return C(flight(t))*F.roll(.49)*A(.12,.18,0)
+    end
+    for i=0,5 do
+        local r=({2.08,.93,.62,.4,.28,.18})[i+1]
+        local l=fx:layer(&quot;Dark satellite&quot;,function(t,u)
+            local p=i==0 and O or V(1.1+1.48*i,math.sin(t*3+i*2.71)*1.12,2.11+.27*math.cos(i+t))
+            return comet(t)*C(p)*F.roll(t*(2+i*.31)),F.ease(u/.45)
+        end,.047*i,3.81+.082*i,.18,.44)
+        l:ball(2*r,black)
+        l:ring(C(0,0,.16),r*1.04,r*.056+.022,plum,2.18)
+        l:arc(C(0,0,.28),r*1.08,-1.26,3.64,.14,0,sun,1.97)
+        if i==0 then l:light(coral,3.2,11) end
+    end
+    for i=1,4 do
+        local rail=fx:layer(&quot;Singularity rails&quot;,function(t,u)
+            return comet(t)*A(.46*math.sin(t*3+i),0,0),F.ease(u/.73)
+        end,.09*i,4.1,.18,.48)
+        local col=i%2==0 and plum or sun
+        for _,s in {-1,1} do
+            local p=V(0,s*(2.27+.14*i),.17)
+            local q=V(16.3,s*1.74,0)
+            rail:stroke(p,q,.094,0,col,2.3,.94,X*7,X*5-Y*s)
+            rail:stroke(q,V(17.47,0,0),.073,.02,col,1.6,.87,X*1,-Y*s*1.4)
+        end
+        rail:star(C(.71*i,i%2==0 and 2.86 or -2.65,.46),.41,white,2.12)
+    end
+end
+return {
+    [10]={title=&quot;Live Wire&quot;,build=current,peak=1.84,accent=cyan,focus=5.38,height=15.67,tilt=.12,bloom=.28},
+    [11]={title=&quot;Venom Skull&quot;,build=wraith,peak=1.93,accent=lime,focus=7.71,height=17.54,tilt=.08,bloom=.23},
+    [15]={title=&quot;Black Sun&quot;,build=eclipse,peak=1.98,accent=sun,focus=7.78,height=18.51,tilt=.1,bloom=.23}
+}
+</ProtectedString></Properties></Item> <Item class='ModuleScript' referent='Spheres'><Properties><string name='Name'>Spheres</string><ProtectedString name='Source'>-- Four spells in the Aftershock basin. All poses are functions of the cast clock.
+local F = require(script.Parent:WaitForChild(&quot;Forge&quot;))
+local C,V,A,rgb = CFrame.new,Vector3.new,CFrame.Angles,Color3.fromRGB
+local O,X,Y = Vector3.zero,Vector3.xAxis,Vector3.yAxis
+local tau,cos,sin = F.tau,math.cos,math.sin
+local ice,white,sky,blue = rgb(104,230,255),rgb(245,251,255),rgb(18,150,255),rgb(28,56,241)
+local indigo,violet,pink,blush = rgb(46,13,121),rgb(147,37,255),rgb(255,16,123),rgb(255,149,211)
+local night = rgb(4,2,17)
+
+local function polar(a,r,z)
+    return V(cos(a)*r,sin(a)*r,z or 0)
+end
+
+-- Build an irregular discharge once. Rigid rotations and staggered pulses move the
+-- branches without regenerating attachment positions on each rendered frame.
+local function discharge(l,p,q,w,c,rng,n)
+    local axis = (q-p).Unit
+    local side = axis:Cross(math.abs(axis.Y)&lt;.88 and Y or X).Unit
+    local cross = axis:Cross(side)
+    local a = p
+    for j=1,n do
+        local f = j/n
+        local b = p:Lerp(q,f)
+        if j&lt;n then
+            b += (side*rng:NextNumber(-.61,.61) + cross*rng:NextNumber(-.41,.41))*(.63+sin(f*math.pi)*.68)
+        end
+        local size = w*(1-.46*f)
+        l:stroke(a,b,size*2.8,size*2.5,c,1.5,.73)
+        l:stroke(a,b,size,size*.83,white,2.05)
+        if j%4==2 and not l.lite then
+            l:stroke(b,b+axis*.76+side*.74-cross*.13,size*.93,0,c,2.26)
+        end
+        a = b
+    end
+end
+
+-- 03 · A suspended conductor feeds a translucent half-dome at ground level.
+local function aegis(fx)
+    local rng = fx.rng
+    local base = C(0,.18,0)
+    local function spread(t)
+        return (.03+.97*F.ease((t-.43)/.93))*(1-.99*F.smooth((t-3.39)/.77))
+    end
+    local function chamber(t)
+        return base,spread(t)
+    end
+    local field = fx:layer(&quot;Rose glass&quot;,chamber,.39,4.18,.22,.54)
+    field:ball(17,rgb(41,23,138),.32)
+    field:ring(F.flat,8.47,.16,violet,1.53)
+    field:ring(F.flat,7.92,.049,pink,2.05)
+    field:arc(C(),8.52,0,math.pi,.17,.11,violet,1.68)
+    field:arc(C(),8.62,.38,2.3,.05,.13,sky,1.44)
+    for j=1,6 do
+        local meridian = F.rot(j*math.pi/6)
+        field:arc(meridian,8.49,.06,math.pi-.12,.11,.04,blue,1.03,.55)
+    end
+    for i=1,3 do
+        local ribbons = fx:layer(&quot;Glass reflections&quot;,function(t)
+            return base*F.rot(.45*t+i*2.09),spread(t)
+        end,.52,4.19,.37,.61)
+        for j=1,4 do
+            local a = j*.261+.15
+            ribbons:arc(C(0,sin(a)*8.51,0)*F.flat,cos(a)*8.51,j*.11,.6-j*.074,
+                .16-j*.019,0,j==3 and pink or sky,1.55,.76)
+        end
+    end
+
+    local foot = fx:layer(&quot;Splash crown&quot;,function(t)
+        return base*F.rot(t*.39),spread(t),.9+.1*sin(7*t)
+    end,.44,4.21,.17,.53)
+    for j=1,(fx.lite and 19 or 34) do
+        local a = j*2.39996
+        local p = F.rad(a,5.16,.01)
+        local q = F.rad(a+.18,rng:NextNumber(7.31,9.4),rng:NextNumber(.59,2.27))
+        local u,v = F.rad(a,1.4,.06),Y*q.Y*.69
+        foot:stroke(p,q,1.19,0,j%3==0 and violet or pink,1.12,.87,u,v)
+        foot:stroke(p+Y*.12,q+Y*.06,.23,0,blush,1.62,.81,u,v)
+        if j%3==0 then foot:stroke(q+Y*.24,q+Y*.75,.13,0,ice,1.99) end
+    end
+    local function corePose(t)
+        return C(0,3.28+.24*sin(t*5.5),0),(.08+.92*F.ease(t/.69))*(1-.96*F.smooth((t-3.54)/.71))
+    end
+    local core = fx:layer(&quot;Fuchsia conductor&quot;,corePose,0,4.27,.21,.44)
+    core:ball(2.96,white)
+    core:light(pink,4.7,21)
+    core:halo(O,9,pink,.82)
+    core:star(C(),2.4,blush,2.82,.84)
+    local loop = fx:layer(&quot;Petals&quot;,function(t)
+        local cf,k = corePose(t)
+        return cf*F.roll(1.8*t),k
+    end,.16,4.2,.14,.44)
+    loop:ring(C(),1.68,.19,pink,1.92)
+    for j=1,7 do
+        local cf = F.roll(j*tau/7)
+        loop:arc(cf,1.62,0,.71,.37,0,pink,1.85,1,0,.86)
+        loop:arc(cf,2.45,.71,.26,.13,0,blush,2,1,0,-.73)
+    end
+    for i=1,(fx.lite and 8 or 14) do
+        local a = i*2.39996
+        local elevation = .09+.97*((i*7)%13)/13
+        local tip = F.rad(a,8.48*cos(elevation),8.48*sin(elevation))
+        local strand = fx:layer(&quot;Radial charge&quot;,function(t)
+            local k = .45+.55*F.smooth(.5+.53*sin(t*8+i*3.47))
+            return base*F.rot(t*(i%2==0 and .56 or -.34)+.07*sin(i+t*7)),spread(t),k
+        end,.49+(i%5)*.063,4.01,.17,.34)
+        discharge(strand,Y*3.1,tip,.092,i%3==0 and ice or pink,rng,8)
+        if i%2==0 then strand:star(C(tip),.41,ice,2.01) end
+    end
+    F.wave(fx,.24*Y,10.75,pink,.46,1.19)
+    F.wave(fx,.24*Y,11.6,violet,3.39,1.04)
+end
+
+-- 04 · A tiny constellation draws a thread out of the sky and into its orbit.
+local function northstar(fx)
+    local function rise(t)
+        return .17+.83*F.ease(t/1.23)
+    end
+    local function globe(t)
+        local z = rise(t)
+        return C(0,2.04+3.37*z+.38*sin(3.28*t)+6.8*F.smooth((t-3.3)/.99),0),
+            z*(1-.92*F.smooth((t-3.24)/.96))
+    end
+    local shell = fx:layer(&quot;Midnight&quot;,globe,.02,4.37,.23,.63)
+    shell:ball(9.14,rgb(5,8,57),.84)
+    shell:ring(C(),4.68,.077,blue,1.68)
+    shell:arc(C(),4.56,1.69,1.24,.02,.13,sky,1.62)
+    shell:light(blue,3.7,16)
+    for k=1,3 do
+        local l = fx:layer(&quot;Star chart&quot;,function(t)
+            local cf,z = globe(t)
+            return cf*F.rot(.42*sin(1.8*t+k*.68))*F.roll(.33*cos(t+k)),z
+        end,.09,4.21,.25,.67)
+        local a = ({.48,2.71,4.74})[k]
+        local p = polar(a,k==1 and 1.43 or 2.37,4.36)
+        local q = polar(a+1.32,2.19,4.53)
+        l:stroke(p,q,.042,.009,ice,1.98,.7)
+        l:arc(C(),4.29,a,1.24,.14,.011,blue,1.72)
+        l:halo(p,3.4,blue,.83)
+        l:star(C(p)*F.roll(.1*k),k==1 and 1.69 or .73,white,2.54,.54)
+        l:star(C(q),.32,sky,2.34)
+        l:stroke(p-X*.8-Y*1.48,p+X*.8+Y*1.48,.025,.082,sky,2.02)
+        for j=1,(fx.lite and 5 or 12) do
+            local b = j*2.3999+a
+            local r = 1.82+(j%7)*.32
+            local dot = polar(b,r,math.sqrt(22-r*r))
+            l:stroke(dot,dot+Y*.102,.076,.024,j%3==0 and white or sky,1.97)
+        end
+    end
+    -- Offset the bends of the strands so their tips pass each other while drifting.
+    for j=1,(fx.lite and 4 or 9) do
+        local ribbon = fx:layer(&quot;Silk&quot;,function(t)
+            local cf,k = globe(t)
+            return cf*F.rot(.22*sin(t*2.8+j*.61)+.12)*F.roll(.091*sin(2*t+j*.32)),k,
+                .71+.28*sin(t*3.5+j*.68)
+        end,.11+j*.039,4.41,.47,.81)
+        local dx=(j-4)*.17
+        local mid=V(3.1+dx,3.68,3.08)
+        local kink=V(4.17+dx,8.55,-1.21)
+        local top=V(3.65+dx*1.69,13.48,-1.54)
+        local color=j%4==0 and ice or j%3==0 and sky or blue
+        local w=j%4==0 and .082 or .24
+        ribbon:stroke(V(-1,-2.14,4.18),mid,.021,w,color,1.36,.87,V(.43,3.96,.53),V(.27,2.85,-.62))
+        ribbon:stroke(mid,kink,w,w*.88,color,1.36,.86,V(.19,2.36,-.6),V(3.06,1.56,-.39))
+        ribbon:stroke(kink,top,w*.88,0,color,1.25,.82,V(2.58,1.61,-.49),V(3.45,2.31,0))
+    end
+    for j=1,3 do
+        local l = fx:layer(&quot;Swept halo&quot;,function(t)
+            local cf,z=globe(t)
+            return cf*F.roll(j*2.095+.45*t)*A(.86,0,0)*F.roll(2.4*t),z
+        end,.14*j,4.18,.24,.61)
+        l:arc(C(),5.21,.5,2.62,.18,0,blue,1.47)
+        l:arc(C(),5.34,.55,1.48,.061,0,ice,1.57)
+        l:star(C(polar(.5,5.21)),.42,ice,2.13)
+    end
+    F.wave(fx,.13*Y,5.6,blue,.22,1.52)
+end
+
+-- 09 · Ragged counter-rotating blades shear into a black, opaque pupil.
+local function abyss(fx)
+    local rng=fx.rng
+    local function eye(t)
+        local k=.04+.96*F.ease(t/.88)
+        return C(0,8.39+.22*sin(t*4),0)*A(-.16,.11,0),
+            k*(1-.99*F.smooth((t-3.07)/.91))
+    end
+    local pit=fx:layer(&quot;Event horizon&quot;,eye,0,4.07,.19,.28)
+    pit:ball(3.84,night)
+    pit:ring(C(),1.99,.16,ice,2.07)
+    pit:ring(C(),2.19,.071,blue,1.69)
+    pit:light(violet,3.25,24)
+    for j=1,3 do
+        local speed=({.92,-1.43,2.09})[j]
+        local ring=fx:layer(&quot;Undertow bands&quot;,function(t)
+            local cf,k=eye(t)
+            return cf*F.roll(speed*t*(1+.56*F.smooth((t-2.28)/.98))),k
+        end,.034*j,4.04,.23,.41)
+        local radius=9.26-j*1.77
+        for m=1,7 do
+            local angle=m*tau/7+.1
+            ring:arc(C(),radius,angle,1.38,1.24,0,night,0,.94,-.31,-1.23)
+            ring:arc(C(),radius+.24,angle,1.42,.43,0,j==3 and blue or indigo,1.37,.9,-.31,-1.23)
+            ring:arc(C(),radius+.4,angle,1.31,.093,0,j==2 and pink or violet,1.85,.83,-.31,-1.23)
+            if j==1 then
+                local h=polar(angle+.46,radius+1.23,.53)
+                ring:stroke(polar(angle,radius-.83),h,.75,0,indigo,1.26,.84,
+                    polar(angle+.91,2.04),polar(angle-.69,1.8))
+            end
+        end
+        -- Irregular corona. Keep every point outside the pupil.
+        local n=fx.lite and 27 or 45
+        local first=polar(0,radius-.68,.46)
+        local prev=first
+        for i=1,n do
+            local a=i*tau/n
+            local p=i==n and first or polar(a,radius+rng:NextNumber(-1.02,.61),rng:NextNumber(.03,1.02))
+            local color=j==1 and violet or j==2 and blue or ice
+            ring:stroke(prev,p,.18,.085,j==3 and violet or indigo,1.73)
+            ring:stroke(prev,p,.074,.051,color,1.97)
+            if not fx.lite and i%4==0 then
+                ring:stroke(p,p+polar(a-.66,1.28),.089,0,color,1.96)
+            end
+            prev=p
+        end
+    end
+    for i=1,(fx.lite and 5 or 10) do
+        local drift=fx:layer(&quot;Falling stars&quot;,function(t)
+            local cf,k=eye(t)
+            local phase=(t*.78+i*.439)%1
+            local r=8.4-6.36*phase
+            return cf*F.roll(i*2.4+phase*phase*3.31)*C(r*k,0,.74*k),k*math.sin(math.pi*phase)
+        end,.04*i,3.85,.17,.39)
+        drift:star(C(),.42,i%2==0 and ice or pink,2.21)
+        drift:stroke(O,V(.81,-1.81,-.26),.098,0,violet,1.8,.97,-Y*.78,V(.57,-.28,-.15))
+    end
+    local flash=fx:layer(&quot;Pinch&quot;,function(_,u)
+        return C(0,8.39,0),.13+.87*F.ease(u/.16)
+    end,3.76,4.32,.07,.4)
+    flash:star(C(),2.81,ice,2.71,2.38)
+    F.wave(fx,Vector3.new(0,8.39,0),7.69,violet,3.78,.72,C())
+end
+
+-- 14 · Latitude ripples and charged knots cling to a translucent planetary shell.
+local function storm(fx)
+    local rng = fx.rng
+    local function center(t)
+        local k=.06+.94*F.ease(t/.92)
+        return C(0,2.4+5.56*k+.26*sin(3*t),0),k*(1-.99*F.smooth((t-3.6)/.7))
+    end
+    local core=fx:layer(&quot;Arc reactor&quot;,function(t)
+        local cf,k=center(t)
+        return cf,k*(.94+.061*sin(14*t))
+    end,0,4.34,.21,.39)
+    core:ball(2.87,white)
+    core:light(sky,4.84,22)
+    core:halo(O,10.8,sky,.81)
+    core:star(C(),2.62,white,2.52)
+    local sphere=fx:layer(&quot;Blue atmosphere&quot;,function(t)
+        local cf,k=center(t)
+        return cf,k*(.14+.86*F.ease((t-.33)/.94))
+    end,.29,4.29,.19,.54)
+    sphere:ball(13.34,rgb(6,33,115),.33)
+    sphere:ring(C(),6.71,.135,ice,2.14)
+    sphere:ring(C(),6.86,.073,blue,1.77)
+    sphere:arc(C(),6.8,.73,1.42,.36,0,ice,1.91)
+    for j=1,(fx.lite and 4 or 7) do
+        local r=fx:layer(&quot;Plasma wreath&quot;,function(t)
+            local cf,k=center(t)
+            return cf*F.roll(j*1.29+t*1.52)*A(j*.41,.47,0)*F.roll(-2*t),k
+        end,.06*j,4.18,.31,.71)
+        r:arc(C(),2.14,.24,3.93,.61,0,sky,1.52,.92,.7,.82)
+        r:arc(C(),2.39,.26,3.04,.16,0,ice,2.09,.93,.7,.82)
+        r:arc(C(),3.02,.13,3.92,.35,0,blue,1.6,.79,-.54,.73)
+    end
+
+    for j=1,(fx.lite and 5 or 8) do
+        local drift=F.rot(j*tau/8)*F.roll(.66*sin(j*1.72))
+        local stream=fx:layer(&quot;Ionosphere&quot;,function(t)
+            local cf,k=center(t)
+            return cf*F.rot(.62*t)*drift*F.roll(t*(j%2==0 and .7 or -.49)),
+                k*(.14+.86*F.ease((t-.33)/.94)),.75+.23*sin(6*t+2*j)
+        end,.39+.034*j,4.19,.19,.71)
+        local function shellPoint(a,r)
+            local latitude=.17*sin(a*5+j*2.36)+.089*sin(a*11+j*.77)
+            return polar(a,r*cos(latitude),r*sin(latitude))
+        end
+        local n=fx.lite and 9 or 15
+        local start=j*.96
+        local step=2.32/n
+        local p=shellPoint(start,6.76)
+        for i=1,n do
+            local a=start+step*i
+            local q=shellPoint(a,6.76)
+            local w=.045+.11*sin(math.pi*i/n)
+            stream:stroke(p,q,2.51*w,2.12*w,blue,1.36,.79)
+            stream:stroke(p,q,w,w*.63,i%4==0 and white or ice,1.79,.91)
+            if i%4==1 then
+                local b=shellPoint(a+.14,6.91)
+                stream:stroke(q,b,w*.69,0,ice,1.93,.83,q.Unit*.77,-b.Unit*.57)
+            end
+            p=q
+        end
+        local knot=shellPoint(start,6.76)
+        stream:star(C(knot),.53,ice,2.37)
+        if j%2==1 then discharge(stream,knot.Unit*2.17,knot,.06,sky,rng,6) end
+    end
+    F.wave(fx,Y*.19,8.71,sky,.18,1.31)
+    F.wave(fx,Y*.19,10.51,ice,3.37,1.1)
+end
+
+return {
+    [3]={title=&quot;Rose Aegis&quot;,build=aegis,accent=pink,peak=1.74,focus=4.01,height=18.6,tilt=.24,bloom=.29},
+    [4]={title=&quot;Northstar&quot;,build=northstar,accent=sky,peak=2.11,focus=8.82,height=22.53,tilt=.12,bloom=.33},
+    [9]={title=&quot;Abyssal Eye&quot;,build=abyss,accent=violet,peak=1.88,focus=8.29,height=22.22,tilt=.18,bloom=.35},
+    [14]={title=&quot;Stormglass&quot;,build=storm,accent=ice,peak=2.21,focus=7.59,height=19.78,tilt=.16,bloom=.31},
+}
+</ProtectedString></Properties></Item> <Item class='ModuleScript' referent='Strikes'><Properties><string name='Name'>Strikes</string><ProtectedString name='Source'>-- Four impact studies. The strike, pressure front and buoyant cloud use different clocks.
+local F=require(script.Parent:WaitForChild(&quot;Forge&quot;))
+local V,C,rgb=Vector3.new,CFrame.new,Color3.fromRGB
+local Y,O=Vector3.yAxis,Vector3.zero
+local pi,tau=math.pi,F.tau
+local cyan,blue,cold=rgb(18,204,255),rgb(33,75,249),rgb(175,249,255)
+local purple,rose,scarlet=rgb(105,35,249),rgb(244,34,127),rgb(247,13,22)
+local tangerine,amber,white=rgb(254,68,6),rgb(255,163,12),F.hot
+
+-- Build the discharge in local space. Keep both endpoints still as the channel flickers.
+local function channel(l,a,b,rng,hue,width,jitter,segments,split)
+    local p=a
+    for n=1,segments do
+        local q=a:Lerp(b,n/segments)
+        if n&lt;segments then
+            q+=F.rad(rng:NextNumber(0,tau),rng:NextNumber(.28,1),rng:NextNumber(-.23,.23))*jitter
+        end
+        local w=width*(1-.41*n/segments)
+        l:stroke(p,q,2.3*w,2.13*w,hue,1.5,.79)
+        l:stroke(p,q,w,.91*w,white,2.32)
+        if split and n%4==2 then
+            local v=F.rad(n*2.12+n*.2,1.3*jitter,.24)
+            local r=q+v+(q-p)*.48
+            l:stroke(q,r,.71*w,.34*w,hue,2.18)
+            l:stroke(r,r+v*.5+(q-p)*1.05,.34*w,0,hue,2.18)
+        end
+        p=q
+    end
+end
+
+-- A broken lip at ground level. The front edge stays low even at full extension.
+local function spray(fx,hue,edge,radius,height,start,life)
+    local l=fx:layer(&quot;Splash crown&quot;,function(_,u)
+        local f=F.ease(u/.48)
+        return C(0,.15,0)*F.rot(u*.35),.04+.88*f+.15*u/life
+    end,start,start+life,.044,life*.58)
+    for i=1,fx.lite and 15 or 32 do
+        local a=i*2.4
+        local h=height*(.28+.73*fx.rng:NextNumber())*(math.sin(a)&gt;.24 and .5 or 1)
+        local p=F.rad(a,radius*.37)
+        local q=F.rad(a+.14,radius*(.79+.32*fx.rng:NextNumber()),h)
+        local t0=F.rad(a,radius*.22,.12)
+        local t1=F.rad(a,radius*.09,h*.52)
+        l:stroke(p,q,radius*.17,0,hue,1.1,.75,t0,t1)
+        l:stroke(p+Y*.17,q,.15,0,edge,1.79,.96,t0,t1)
+    end
+    l:ring(F.flat,radius*.74,.087,edge,2)
+    l:light(hue,3.4,radius*2.4)
+end
+
+local function bolt(fx)
+    local strike=1.18
+    local top=V(-.81,15.75,0)
+    local source=fx:layer(&quot;Storm eye&quot;,function(t)
+        return C(top)*F.roll(.64*t),.09+.83*F.smooth(t/.94)+.09*math.sin(t*25)
+    end,.04,2.88,.21,.61)
+    source:star(C(),1.8,cold,2.06,1.32)
+    source:star(F.roll(.76),1.24,blue,2.1)
+    source:halo(O,7.8,cyan,.78)
+    source:light(cyan,3,12)
+    local target=fx:layer(&quot;Gather&quot;,function(t)
+        return C(0,.12,0)*F.flat*F.roll(-t*2.27),1-.71*F.smooth(t/strike)
+    end,0,1.51,.23,.28)
+    for i=1,7 do
+        target:arc(C(),5,tau*i/7,.74,0,.14,cyan,1.83,.99,0,-.18)
+        target:star(F.roll(tau*i/7)*C(5,0,0),.33,cold,1.88)
+    end
+    -- Successive channels occupy the same strike path for a sharp double return.
+    for i=1,4 do
+        local t=({.9,1.17,1.48,2.08})[i]
+        local l=fx:layer(&quot;Leader&quot;,function(_,u)
+            return C(0,0,0),1,.87+.13*math.cos(u*41)
+        end,t,({1.23,1.57,2.22,2.66})[i],.029,i==4 and .39 or .13)
+        channel(l,top,Y*.8,fx.rng,cyan,i==1 and .052 or .245,1.08,16,true)
+        if i==3 or i==2 then
+            l:stroke(top,Y,.19,.37,blue,1.7,.86)
+            if not fx.lite then
+                for _,s in {-1,1} do
+                    channel(l,top*.63,F.rad(s*.8,4*s,1.7),fx.rng,blue,.071,.89,9,true)
+                end
+            end
+        end
+    end
+    local coil=fx:layer(&quot;Ion spiral&quot;,function(t)
+        return F.rot(t*3.82)*F.flat
+    end,1,2.89,.19,.64)
+    for i=0,2 do
+        local r=1.3+i*.43
+        local cf=C(-.65+i*.22,0,13.55-i*3.8)
+        coil:arc(cf,r,.4,5.73,0,.15,cyan,1.54,.93,-3.17,.11)
+        coil:arc(cf,r+.18,2.15,2.49,.14,0,cold,1.84,.82,-1.53,.08)
+    end
+    local flash=fx:layer(&quot;Arc root&quot;,function(t,u)
+        return C(0,.96,0),.66+.31*F.ease(u/.19)+.06*math.sin(t*18)
+    end,strike,2.94,.02,.68)
+    flash:star(C(),2.64,cold,2.6,1.6)
+    flash:halo(O,10.24,cyan,.77)
+    flash:burst(&quot;smoke_main&quot;,cold,21,4.7,10,1.42,.25,.56,69,1.5)
+    spray(fx,blue,cold,8.66,4.67,strike,1.77)
+    F.spark(fx,Y,cyan,strike,1.62,8.73,5.45,16)
+    F.wave(fx,Y*.19,11.5,blue,strike,1.54)
+    F.wave(fx,Y*.12,8.54,cyan,1.98,2.21)
+    for j=1,fx.lite and 7 or 16 do
+        local a=j*2.4
+        local l=fx:layer(&quot;Steam&quot;,function(_,u)
+            local v=u/2.44
+            return C(F.rad(a,2.1+4.6*F.ease(v),.42+v*1.95)),.11+F.ease(v*3.8),.65-.49*v
+        end,1.29+.05*(j%5),3.92,.23,.87)
+        l:ball(fx.rng:NextNumber(1.24,2.94),rgb(116,165,196),.63,Enum.Material.SmoothPlastic)
+    end
+end
+
+local function ignition(fx,t)
+    local l=fx:layer(&quot;Falling fuse&quot;,function(_,u)
+        local f=F.smooth(u/t)
+        return C(0,.8+5.7*(1-f),0)*F.roll(u*4),.11+.62*math.sin(f*pi)+.27*f
+    end,0,t+.11,.1,.07)
+    l:ball(1.51,amber)
+    l:star(C(),2.84,tangerine,2.33)
+    l:ring(C(),2.12,.057,rose,2.28)
+    l:light(scarlet,3,12)
+    local core=fx:layer(&quot;Flash&quot;,function(_,u)
+        return C(0,1.29,0),.38+.73*F.ease(u/.28)
+    end,t,t+1.86,.03,.86)
+    core:ball(2.87,white)
+    core:light(amber,5,15.7)
+    core:halo(O,7.41,tangerine,.75)
+    core:star(C(0,0,1.41),2.13,white,2.29,1.72)
+    core:burst(&quot;fire_main&quot;,tangerine,18,5.01,9,1.53,.62,.64,47,1.7)
+end
+
+local function dome(fx)
+    local t0=.88
+    ignition(fx,t0)
+    local function expand(_,u)
+        return C(0,.24,0)*F.rot(u*.71),.08+.9*F.ease(u/.97)+.023*u
+    end
+    local shield=fx:layer(&quot;Containment&quot;,expand,.81,3.94,.13,.81)
+    shield:ball(17.4,rgb(65,8,188),.22)
+    shield:ring(F.flat,8.72,.14,purple,1.82)
+    -- Two side arcs plus a moving overhead seam leave the central fire visible.
+    local rim=fx:layer(&quot;Violet limb&quot;,function(t,u)
+        local _,s=expand(t,u)
+        return C(0,.24,0)*F.rot(.14*math.cos(t*3.18)),s
+    end,.81,3.94,.1,.82)
+    rim:arc(C(),8.73,0,pi,.18,.14,purple,1.68)
+    rim:arc(C(),8.94,.27,1.67,.024,.09,rose,1.48,.77)
+    for i=1,4 do
+        shield:arc(F.rot(i*pi/4),8.7,.035,3.06,.04,.024,purple,.97,.51)
+    end
+    for i=1,fx.lite and 4 or 7 do
+        local a=tau*i/7
+        local l=fx:layer(&quot;Shell arc&quot;,function(t,u)
+            local _,s=expand(t,u+.16)
+            return C(0,.24,0)*F.rot(-a+.11*math.sin(u*3)),s,.73+.26*math.sin(t*17+i)
+        end,.97,3.39,.15,.91)
+        channel(l,V(1.39,2,0),V(6.42,5.68,0),fx.rng,i%2==1 and cyan or rose,.069,.74,10,false)
+    end
+    for j=1,fx.lite and 12 or 23 do
+        local a=j*2.4
+        local h=fx.rng:NextNumber(3.26,6.3)
+        local d=fx.rng:NextNumber(1.57,3.74)
+        local start=t0+fx.rng:NextNumber(0,.32)
+        local l=fx:layer(&quot;Boiling petal&quot;,function(_,u)
+            local f=F.ease(u/.8)
+            return C(F.rad(a+u*.63,d*f,.36+f*(h-1.08)+u*.22)),
+                (.13+.97*f)*(1-.47*F.smooth((u-1.01)/.85))
+        end,start,3.36+.07*(j%5),.1,.83)
+        l:ball(fx.rng:NextNumber(2.05,3.89),j%3==0 and rgb(172,13,19) or rgb(238,47,5),.97)
+        l:arc(C(0,0,1.07),1.29,a,2.89,.45,0,amber,1.34,.92,.3,.36)
+    end
+    local plume=fx:layer(&quot;Fire column&quot;,function(_,u)
+        return F.rot(u*1.47),.12+.88*F.ease(u/.64)
+    end,t0,3.28,.08,.75)
+    for i=1,fx.lite and 8 or 16 do
+        local a=i*2.4
+        local p=F.rad(a,1.45,1.55)
+        local q=F.rad(a+.92,fx.rng:NextNumber(2.24,5.28),fx.rng:NextNumber(4.35,7.51))
+        plume:stroke(p,q,1.76,0,scarlet,1.13,.84,F.rad(a,4,1),F.rad(a+.5,2.4,1.83))
+        plume:stroke(p,q,.26,0,amber,1.79,.94,F.rad(a,4.3,1),F.rad(a+.5,2.4,1.83))
+    end
+    spray(fx,rose,amber,8.39,3.23,t0,2.54)
+    F.wave(fx,Y*.18,11.73,purple,t0,1.89)
+    F.spark(fx,Y,amber,t0,1.94,7.28,7.22,16)
+end
+
+local function pulse(fx)
+    local start=.69
+    ignition(fx,start)
+    -- Five red-hot rolls expand from the bottom up, then separate and drift.
+    for j=0,4 do
+        local t0=start+j*.13
+        local hue=({amber,tangerine,scarlet,rgb(181,11,42),rgb(99,3,37)})[j+1]
+        local radius=1.44+.39*j
+        local function roll(_,u)
+            local f=F.ease(u/.51)
+            return C(0,1.15+(1.48*j+.5)*f+u*.61,0)*F.rot(u*(j%2==0 and .6 or -.83)),
+                (.075+.94*f)*(1-.44*F.smooth((u-1.12)/1.3))
+        end
+        local l=fx:layer(&quot;Pulse tier&quot;,roll,t0,2.84+j*.29,.078,.72)
+        l:ball(radius*1.76,hue,.97)
+        for k=1,fx.lite and 5 or 8 do
+            local a=k*tau/(fx.lite and 5 or 8)
+            local cf=C(0,.55,0)*F.flat
+            l:arc(cf,radius*.93,a,1.34,.94,0,hue,1.09,.91,-.39,.28)
+            l:arc(cf,radius*.97,a+.14,1.25,.15,0,j&lt;2 and white or tangerine,1.68,.91,.18,.31)
+            if k%2==0 then
+                local p=F.rad(a,radius,.15)
+                l:stroke(p,p+F.rad(a+.66,.8,1.5),.65,0,hue,1.12,.98,Y*.93,F.rad(a,1,.14))
+            end
+        end
+    end
+    local shell=fx:layer(&quot;Heat mirage&quot;,function(t,u)
+        return C(0,4.63,.09)*F.roll(.16*math.sin(t*3.06)),.03+.97*F.ease(u/.73)
+    end,.92,3.68,.22,.81)
+    shell:ball(10.6,rgb(209,4,60),.13)
+    shell:ring(C(),5.24,.063,scarlet,1.93)
+    for _,s in {-1,1} do
+        shell:arc(C(),5.46,s*.42,s*1.13,.13,0,amber,1.68)
+        channel(shell,V(s*2.8,-2.71,2.3),V(s*1.87,3.5,2.03),fx.rng,rose,.048,.56,13,false)
+    end
+    local marks=fx:layer(&quot;Blast fractures&quot;,function(_,u)
+        return C(0,.081,0),.077+.923*F.ease(u/.41)
+    end,start,4.11,.048,1.11)
+    for i=1,fx.lite and 7 or 13 do
+        local a=i*2.4
+        local p=F.rad(a,2)
+        for j=1,4 do
+            local q=F.rad(a+.1*math.sin(i*j),j*2.05+1)
+            marks:stroke(p,q,.92-j*.13,.44-j*.08,F.ink,0)
+            marks:stroke(p+Y*.04,q+Y*.04,.28-j*.049,.071,scarlet,1.95)
+            p=q
+        end
+    end
+    spray(fx,scarlet,rose,9.84,3.16,start,2.57)
+    F.wave(fx,Y*.28,12.4,scarlet,start,1.47)
+    F.wave(fx,Y*.15,8.42,amber,1.43,1.78)
+    F.spark(fx,Y,amber,start+.17,2.19,8.84,6.71,12)
+end
+
+local function ash(fx)
+    local start=.75
+    ignition(fx,start)
+    -- The low bursts fan out in a different plane from the ascending soot.
+    for i=1,fx.lite and 5 or 9 do
+        local a=i*2.4
+        local t0=start+.087*i
+        local d=fx.rng:NextNumber(1.81,4.66)
+        local fire=fx:layer(&quot;Secondary&quot;,function(t,u)
+            local f=F.ease(u/.41)
+            return C(F.rad(a,d*f,.44+.77*f+u*.3))*F.roll(t+i),.17+f*.85
+        end,t0,t0+1.86,.04,.91)
+        fire:ball(2.71,tangerine)
+        fire:arc(C(0,0,.78),1.18,1.12,4.21,.65,0,amber,1.9)
+        fire:star(C(0,0,1.4),1.61,white,2.36,1.74)
+        fire:halo(O,4.74,amber,.67)
+        if i%3==0 then fire:burst(&quot;fire_main&quot;,amber,6,3.21,7,1,.63,.64,71,2) end
+    end
+    for i=0,6 do
+        local l=fx:layer(&quot;Convective column&quot;,function(_,u)
+            local f=F.ease(u/.75)
+            return C(.51*math.sin(i+u),1.09+f*i*1.41+u*.85,-.34)*F.rot(-1.24*u),
+                .13+.89*f
+        end,start+.067*i,3.71+.11*i,.17,1.02)
+        l:ball(4.14+.45*math.sin(i),rgb(74,34,31),.98,Enum.Material.SmoothPlastic)
+        if i==3 then l:light(scarlet,2,12) end
+        for k=1,3 do
+            l:arc(F.flat,2.11,k*tau/3,1.84,.25,0,scarlet,1.59,.86,.61,.64)
+        end
+        if i%2==0 then l:burst(&quot;smoke_main&quot;,rgb(39,28,35),8,5.63,9.21,1.84,.09,.81,48,2.89) end
+    end
+    -- Three rings of billows, brightest below and darkest at the center of the cap.
+    for row=0,2 do
+        local n=fx.lite and 6 or 10
+        for i=1,n do
+            local a=tau*i/n+row*1.82
+            local h=fx.rng:NextNumber(-.63,.66)+row*1.63
+            local d=({3.16,4.12,2.67})[row+1]*fx.rng:NextNumber(.93,1.19)
+            local r=fx.rng:NextNumber(1.78,2.72)
+            local t0=.94+row*.132+fx.rng:NextNumber(0,.14)
+            local l=fx:layer(&quot;Ash bank&quot;,function(_,u)
+                local f=F.ease(u/1.03)
+                local rise=F.ease(u/.84)
+                return C(F.rad(a+.29*u,d*f+.42*u,1.65+rise*(6.47+h)+u*1.27))
+                    *F.roll(.23*math.sin(a+u)),.06+.73*f+.16*u
+            end,t0,4.25+row*.14,.17,1.12)
+            local tone=fx.rng:NextInteger(29,62)
+            l:ball(r*2,rgb(tone+13,tone-3,tone+1),.97,Enum.Material.SmoothPlastic)
+            l:arc(C(0,0,.57*r),r*.87,-2.47,1.63,.18,0,scarlet,1.29,.87)
+            l:arc(C(0,0,.44*r),r*.89,.54,1.67,.22,0,rgb(133,76,74),.51,.76)
+        end
+    end
+    for j=1,3 do
+        local t0=1.33+(j-1)*.52
+        local l=fx:layer(&quot;Dry lightning&quot;,function(t,u)
+            return C(0,7.72+(t-1.4)*1.61,0)*F.rot(.16*math.sin(3*t)),
+                .89+.11*F.ease(u/.36),.79+.2*math.cos(u*29)
+        end,t0,t0+.89,.043,.37)
+        for _,s in {-1,1} do
+            local a=V(s*1.48,-2.54,3.21)
+            local b=V(s*6.24,1.05,3.77)
+            local c=V(s*1.63,5.15,4.69)
+            channel(l,a,b,fx.rng,scarlet,.106,.82,9,true)
+            channel(l,b,c,fx.rng,scarlet,.094,.86,9,false)
+        end
+    end
+    spray(fx,tangerine,white,8.86,5.1,start,2.38)
+    F.spark(fx,Y,tangerine,start+.47,2.27,8.21,8.39,14)
+    F.wave(fx,Y*.21,11.63,tangerine,start,1.81)
+end
+
+return {
+    [1]={title=&quot;Skybreaker&quot;,accent=cyan,build=bolt,peak=1.79,focus=7.39,height=22,tilt=.19,bloom=.29},
+    [6]={title=&quot;Violet Caldera&quot;,accent=purple,build=dome,peak=1.83,focus=3.87,height=19.94,tilt=.22,bloom=.24},
+    [7]={title=&quot;Ember Pulse&quot;,accent=scarlet,build=pulse,peak=1.94,focus=4.73,height=17.78,tilt=.21,bloom=.25},
+    [13]={title=&quot;Ashfall&quot;,accent=tangerine,build=ash,peak=2.26,focus=7.16,height=23.72,tilt=.23,bloom=.25},
+}
 </ProtectedString></Properties></Item> <Item class='ModuleScript' referent='Tests'><Properties><string name='Name'>Tests</string><ProtectedString name='Source'>-- Run in the Play client. No network, scene changes or server authority required.
 local rs=game:GetService(&quot;ReplicatedStorage&quot;)
 local F=require(rs:WaitForChild(&quot;Forge&quot;))
@@ -860,7 +2528,7 @@ return {title=&quot;Undertow&quot;,accent=ice,build=serpent,peak=1.93,focus=5.98
 game:GetService(&quot;Players&quot;).CharacterAutoLoads = false
 </ProtectedString></Properties></Item></Item>
 <Item class="StarterPlayer" referent="Player"><Properties><string name="Name">StarterPlayer</string></Properties>
-<Item class="StarterPlayerScripts" referent="Client"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class='LocalScript' referent='Arena'><Properties><string name='Name'>Arena</string><ProtectedString name='Source'>-- Isolated showcase only. Imports all four rounds, with no character or network state.
+<Item class="StarterPlayerScripts" referent="Client"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class='LocalScript' referent='Arena'><Properties><string name='Name'>Arena</string><ProtectedString name='Source'>-- Isolated showcase only. Keeps the original arena and the three browsing modes, with no character or network state.
 local rs=game:GetService(&quot;ReplicatedStorage&quot;)
 local light=game:GetService(&quot;Lighting&quot;)
 local F=require(rs:WaitForChild(&quot;Forge&quot;))
@@ -913,10 +2581,8 @@ for i=1,180 do
     local r=rng:NextNumber(.045,.17)
     part(C(F.rad(i*.27,75,rng:NextNumber(7,48))),V(r,r,r),rgb(141,158,214),Enum.Material.Neon)
 end
-local shots={}
-for _,id in {&quot;Faultline&quot;,&quot;Undertow&quot;,&quot;Parallax&quot;,&quot;Daybreak&quot;} do
-    table.insert(shots,require(rs:WaitForChild(id)))
-end
+local Atlas=require(rs:WaitForChild(&quot;Atlas&quot;))
+local Library=require(rs:WaitForChild(&quot;Library&quot;))
 local hud=Instance.new(&quot;Frame&quot;)
 hud.BackgroundTransparency,hud.Size,hud.Parent=1,UDim2.fromScale(1,1),gui
 local function label(parent,cap,width,height,x,y,fontsize,button)
@@ -942,6 +2608,8 @@ local function label(parent,cap,width,height,x,y,fontsize,button)
 end
 local title=label(hud,&quot;Nameplate&quot;,.35,.069,.037,.125,29)
 local sub=label(hud,&quot;Round&quot;,.4,.039,.037,.061,13)
+local style=label(hud,&quot;Style&quot;,.53,.037,.037,.19,14)
+style.TextColor3=rgb(180,194,229)
 local row=Instance.new(&quot;Frame&quot;)
 row.BackgroundTransparency,row.AnchorPoint=1,Vector2.new(.5,1)
 row.Size,row.Position,row.Parent=UDim2.fromScale(.95,.085),UDim2.fromScale(.5,.96),hud
@@ -950,16 +2618,26 @@ cap.MaxSize,cap.MinSize=Vector2.new(766,44),Vector2.new(0,32)
 local line=Instance.new(&quot;Frame&quot;)
 line.BorderSizePixel,line.Position,line.Parent=0,UDim2.fromOffset(2,-7),row
 local playing,rate,view,cycle,lite,time=true,1,1,true,false,0
-local selected,shot,cast,previous
+local selected,shot,cast,previous,menu
+local function neighbor(d)
+    if selected&lt;=4 then return (selected-1+d)%4+1 end
+    if selected&lt;=19 then return (selected-5+d)%15+5 end
+    return (selected-20+d)%1200+20
+end
 local function mount(index)
     if cast then cast:destroy() end
-    selected=(index-1)%#shots+1
-    shot=shots[selected]
+    if index&gt;19 and (not selected or selected&lt;=19) then cycle=false end
+    selected=(index-1)%1219+1
+    shot=Atlas.get(selected)
     cast=F.new(shot.title,CFrame.identity,workspace,1227,lite)
     shot.build(cast)
     time,previous=0,nil
     title.Text=shot.title
-    sub.Text=string.format(&quot;AFTERSHOCK    /    %03d&quot;,25*selected)
+    style.Text=shot.style or &quot;&quot;
+    if selected&lt;=4 then sub.Text=string.format(&quot;AFTERSHOCK    /    %03d&quot;,25*selected)
+    elseif selected&lt;=19 then sub.Text=string.format(&quot;ATLAS    /    %02d   OF   15&quot;,selected-4)
+    else sub.Text=string.format(&quot;PRESET    /    P%04d&quot;,selected-19) end
+    gui:SetAttribute(&quot;Preset&quot;,math.max(0,selected-19))
     sub.TextColor3=shot.accent:Lerp(Color3.new(1,1,1),.38)
     line.BackgroundColor3=sub.TextColor3
     bloom.Intensity=shot.bloom
@@ -967,8 +2645,15 @@ local function mount(index)
 end
 local names={&quot;Front&quot;,&quot;Side&quot;,&quot;High&quot;,&quot;Orbit&quot;}
 local function control(cmd,value)
-    if cmd==&quot;Shot&quot; then mount(value) playing=true
-    elseif cmd==&quot;Next&quot; or cmd==&quot;Back&quot; then mount(selected+(cmd==&quot;Next&quot; and 1 or -1)) playing=true
+    if cmd==&quot;Browse&quot; then menu:gallery(value==1) return
+    elseif cmd==&quot;Remix&quot; then menu:remix() return
+    elseif cmd==&quot;Close&quot; then menu:close() return
+    elseif cmd==&quot;Preset&quot; then
+        if type(value)~=&quot;number&quot; or value%1~=0 or value&lt;1 or value&gt;1200 then return end
+        menu:close()
+        mount(value+19) playing=true
+    elseif cmd==&quot;Shot&quot; then mount(value) playing=true
+    elseif cmd==&quot;Next&quot; or cmd==&quot;Back&quot; then mount(neighbor(cmd==&quot;Next&quot; and 1 or -1)) playing=true
     elseif cmd==&quot;Pause&quot; then playing=not playing
     elseif cmd==&quot;Speed&quot; then rate=rate==1 and .25 or 1
     elseif cmd==&quot;Camera&quot; then view=value or view%4+1
@@ -997,17 +2682,26 @@ end
 local signal=Instance.new(&quot;BindableEvent&quot;)
 signal.Name,signal.Parent=&quot;Control&quot;,gui
 signal.Event:Connect(control)
-local keys={H=&quot;HUD&quot;,Left=&quot;Back&quot;,Right=&quot;Next&quot;,P=&quot;Peak&quot;,V=&quot;Camera&quot;,Space=&quot;Pause&quot;,D=&quot;Quality&quot;,L=&quot;Loop&quot;,R=&quot;Speed&quot;}
+menu=Library(gui,hud,control,function() return selected end)
+local keys={B=&quot;Browse&quot;,M=&quot;Remix&quot;,H=&quot;HUD&quot;,Left=&quot;Back&quot;,Right=&quot;Next&quot;,P=&quot;Peak&quot;,V=&quot;Camera&quot;,Space=&quot;Pause&quot;,D=&quot;Quality&quot;,L=&quot;Loop&quot;,R=&quot;Speed&quot;}
 game:GetService(&quot;UserInputService&quot;).InputBegan:Connect(function(io,used)
     local action=keys[io.KeyCode.Name]
-    if action and not used then control(action) end
+    if used or not action or game:GetService(&quot;UserInputService&quot;):GetFocusedTextBox() then return end
+    if menu:isOpen() then
+        if menu:picking() and (action==&quot;Next&quot; or action==&quot;Back&quot;) then menu:advance(action==&quot;Next&quot; and 1 or -1)
+        elseif action==&quot;Browse&quot; or action==&quot;Remix&quot; then menu:close()
+        elseif menu:picking() and action~=&quot;HUD&quot; then control(action) end
+        return
+    end
+    control(action)
 end)
-control(&quot;Shot&quot;,1)
+control(&quot;Shot&quot;,5)
 game:GetService(&quot;RunService&quot;).PreRender:Connect(function(dt)
+    if menu:board(workspace.CurrentCamera) then cast:setRate(0); return end
     if playing then
         time+=rate*dt
         if time&gt;4.62 then
-            if cycle and #shots&gt;1 then mount(selected+1) else time=0 end
+            if cycle and not menu:picking() then mount(neighbor(1)) else time=0 end
         end
     end
     gui:SetAttribute(&quot;Time&quot;,time)
@@ -1021,15 +2715,19 @@ game:GetService(&quot;RunService&quot;).PreRender:Connect(function(dt)
     line.Size=UDim2.new(time/4.62,-2,0,2)
     local cam=workspace.CurrentCamera
     local aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)
-    local height=math.max(shot.height,37/math.max(.1,aspect))*(hud.Visible and 1.14 or 1)
+    local height=math.max(shot.height,(selected&lt;=4 and 37 or 27)/math.max(.1,aspect))*(hud.Visible and 1.14 or 1)
     if view==2 then height*=1.2 end
     if view==3 then height=math.max(height,32.5) end
     local center=V(0,(view==3 and shot.focus*.48 or shot.focus)-(hud.Visible and .4 or 0),0)
-    local yaw=({.094,.88,.33,(time-2.15)*.49})[view]
+    local family=selected&gt;19 and math.floor((selected-20)/80)+1 or selected-4
+    local side=(family==11 or family==15) and -.86 or .88
+    local yaw=({.094,side,.33,(time-2.15)*.49})[view]
     local d=V(math.sin(yaw),view==3 and 1.85 or shot.tilt,math.cos(yaw)).Unit
+    if menu:picking() then height*=1.89 end
     local dist=math.min(57,height/(2*math.tan(math.rad(19))))
     cam.CameraType,cam.FieldOfView=Enum.CameraType.Scriptable,math.deg(2*math.atan(height/(2*dist)))
     cam.CFrame=CFrame.lookAt(center+d*dist,center)
+    if menu:picking() then cam.CFrame*=A(-math.atan(height*.167/dist),0,0) end
     cam.Focus=C(center)
 end)
 </ProtectedString></Properties></Item></Item>

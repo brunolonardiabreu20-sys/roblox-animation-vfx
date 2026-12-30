@@ -1,11 +1,23 @@
-# Supernova & Sable · Roblox animation and VFX
+# Roblox animation and VFX
+
+**[Build an effect for your game](aftershock/REUSE.md)** · [Search 1,200 presets](aftershock/presets.csv) · [Watch 15 Blender challenges](aftershock/trials/outputs/Aftershock15/Aftershock-15.mp4)
+
+For a spell that follows your player or fires at an impact point, start with **Atlas**. For a multi-part scene like a portal shot or a timed boss attack, start with **Trials**. Both use the Aftershock arena. The Trials place includes both collections.
 
 | Start here | Open in Studio | Learn the workflow |
 | --- | --- | --- |
-| **Aftershock** · four VFX challenges | [Aftershock.rbxlx](aftershock/Aftershock.rbxlx) | [100 VFX video studies and gallery](aftershock/README.md) · [Studio reel](aftershock/media/demo.mp4) |
+| **Aftershock Trials** · 15 motion studies | [Trials place](aftershock/trials/outputs/Aftershock15/Aftershock-Trials.rbxlx) | [Shot guide and rebuild steps](aftershock/trials/README.md) · [Editable Blender timeline](aftershock/trials/outputs/Aftershock15/Aftershock-15.blend) |
+| **Aftershock Atlas** · 15 spell families and 1,200 presets | [Atlas place](aftershock/Aftershock.rbxlx) | [Preset mixer and code](aftershock/ATLAS.md) · [Studio reel](aftershock/media/Aftershock-Atlas.mp4) |
+| **Aftershock Originals** · four VFX challenges | [Atlas place → Effects → Originals](aftershock/Aftershock.rbxlx) | [100 VFX video studies and gallery](aftershock/README.md) · [Studio reel](aftershock/media/demo.mp4) |
 | **Kinetic** · four animation challenges | [Kinetic.rbxlx](kinetic/Kinetic.rbxlx) | [100 video studies and Studio checks](kinetic/README.md) · [Watch the reel](kinetic/media/reel.gif) |
 | **Sable** · three connected sword attacks | [Sable.rbxlx](animation/Sable.rbxlx) | [Animation guide](animation/README.md) · [Editable Blender scene](animation/Sable.blend) |
 | **Supernova** · eight original spells | [Supernova.rbxlx](Supernova.rbxlx) | [VFX guide](docs/studio.md) · [13 video studies](docs/studies.md) |
+
+## Aftershock
+
+Open the Trials place in Studio and press **Play**. Press **T** for the 15 challenges, **B** for effects or **M** for presets. The demos use bright flashes. For an example of breaking a motion down, watch the portal transfer at quarter speed with **R**, then inspect the two trail paths in [motion.py](aftershock/trials/build/aftershock15/motion.py).
+
+[![Fifteen Blender effects, from Thunder Step through Heavenfall](aftershock/trials/outputs/Aftershock15/Contact-Sheet.jpg)](aftershock/trials/README.md)
 
 ## Sable
 

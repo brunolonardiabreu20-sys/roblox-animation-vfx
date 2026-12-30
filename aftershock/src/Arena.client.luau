@@ -1,4 +1,4 @@
--- Isolated showcase only. Imports all four rounds, with no character or network state.
+-- Isolated showcase only. Keeps the original arena and the three browsing modes, with no character or network state.
 local rs=game:GetService("ReplicatedStorage")
 local light=game:GetService("Lighting")
 local F=require(rs:WaitForChild("Forge"))
@@ -51,10 +51,8 @@ for i=1,180 do
     local r=rng:NextNumber(.045,.17)
     part(C(F.rad(i*.27,75,rng:NextNumber(7,48))),V(r,r,r),rgb(141,158,214),Enum.Material.Neon)
 end
-local shots={}
-for _,id in {"Faultline","Undertow","Parallax","Daybreak"} do
-    table.insert(shots,require(rs:WaitForChild(id)))
-end
+local Atlas=require(rs:WaitForChild("Atlas"))
+local Library=require(rs:WaitForChild("Library"))
 local hud=Instance.new("Frame")
 hud.BackgroundTransparency,hud.Size,hud.Parent=1,UDim2.fromScale(1,1),gui
 local function label(parent,cap,width,height,x,y,fontsize,button)
@@ -80,6 +78,8 @@ local function label(parent,cap,width,height,x,y,fontsize,button)
 end
 local title=label(hud,"Nameplate",.35,.069,.037,.125,29)
 local sub=label(hud,"Round",.4,.039,.037,.061,13)
+local style=label(hud,"Style",.53,.037,.037,.19,14)
+style.TextColor3=rgb(180,194,229)
 local row=Instance.new("Frame")
 row.BackgroundTransparency,row.AnchorPoint=1,Vector2.new(.5,1)
 row.Size,row.Position,row.Parent=UDim2.fromScale(.95,.085),UDim2.fromScale(.5,.96),hud
@@ -88,16 +88,26 @@ cap.MaxSize,cap.MinSize=Vector2.new(766,44),Vector2.new(0,32)
 local line=Instance.new("Frame")
 line.BorderSizePixel,line.Position,line.Parent=0,UDim2.fromOffset(2,-7),row
 local playing,rate,view,cycle,lite,time=true,1,1,true,false,0
-local selected,shot,cast,previous
+local selected,shot,cast,previous,menu
+local function neighbor(d)
+    if selected<=4 then return (selected-1+d)%4+1 end
+    if selected<=19 then return (selected-5+d)%15+5 end
+    return (selected-20+d)%1200+20
+end
 local function mount(index)
     if cast then cast:destroy() end
-    selected=(index-1)%#shots+1
-    shot=shots[selected]
+    if index>19 and (not selected or selected<=19) then cycle=false end
+    selected=(index-1)%1219+1
+    shot=Atlas.get(selected)
     cast=F.new(shot.title,CFrame.identity,workspace,1227,lite)
     shot.build(cast)
     time,previous=0,nil
     title.Text=shot.title
-    sub.Text=string.format("AFTERSHOCK    /    %03d",25*selected)
+    style.Text=shot.style or ""
+    if selected<=4 then sub.Text=string.format("AFTERSHOCK    /    %03d",25*selected)
+    elseif selected<=19 then sub.Text=string.format("ATLAS    /    %02d   OF   15",selected-4)
+    else sub.Text=string.format("PRESET    /    P%04d",selected-19) end
+    gui:SetAttribute("Preset",math.max(0,selected-19))
     sub.TextColor3=shot.accent:Lerp(Color3.new(1,1,1),.38)
     line.BackgroundColor3=sub.TextColor3
     bloom.Intensity=shot.bloom
@@ -105,8 +115,15 @@ local function mount(index)
 end
 local names={"Front","Side","High","Orbit"}
 local function control(cmd,value)
-    if cmd=="Shot" then mount(value) playing=true
-    elseif cmd=="Next" or cmd=="Back" then mount(selected+(cmd=="Next" and 1 or -1)) playing=true
+    if cmd=="Browse" then menu:gallery(value==1) return
+    elseif cmd=="Remix" then menu:remix() return
+    elseif cmd=="Close" then menu:close() return
+    elseif cmd=="Preset" then
+        if type(value)~="number" or value%1~=0 or value<1 or value>1200 then return end
+        menu:close()
+        mount(value+19) playing=true
+    elseif cmd=="Shot" then mount(value) playing=true
+    elseif cmd=="Next" or cmd=="Back" then mount(neighbor(cmd=="Next" and 1 or -1)) playing=true
     elseif cmd=="Pause" then playing=not playing
     elseif cmd=="Speed" then rate=rate==1 and .25 or 1
     elseif cmd=="Camera" then view=value or view%4+1
@@ -135,17 +152,26 @@ end
 local signal=Instance.new("BindableEvent")
 signal.Name,signal.Parent="Control",gui
 signal.Event:Connect(control)
-local keys={H="HUD",Left="Back",Right="Next",P="Peak",V="Camera",Space="Pause",D="Quality",L="Loop",R="Speed"}
+menu=Library(gui,hud,control,function() return selected end)
+local keys={B="Browse",M="Remix",H="HUD",Left="Back",Right="Next",P="Peak",V="Camera",Space="Pause",D="Quality",L="Loop",R="Speed"}
 game:GetService("UserInputService").InputBegan:Connect(function(io,used)
     local action=keys[io.KeyCode.Name]
-    if action and not used then control(action) end
+    if used or not action or game:GetService("UserInputService"):GetFocusedTextBox() then return end
+    if menu:isOpen() then
+        if menu:picking() and (action=="Next" or action=="Back") then menu:advance(action=="Next" and 1 or -1)
+        elseif action=="Browse" or action=="Remix" then menu:close()
+        elseif menu:picking() and action~="HUD" then control(action) end
+        return
+    end
+    control(action)
 end)
-control("Shot",1)
+control("Shot",5)
 game:GetService("RunService").PreRender:Connect(function(dt)
+    if menu:board(workspace.CurrentCamera) then cast:setRate(0); return end
     if playing then
         time+=rate*dt
         if time>4.62 then
-            if cycle and #shots>1 then mount(selected+1) else time=0 end
+            if cycle and not menu:picking() then mount(neighbor(1)) else time=0 end
         end
     end
     gui:SetAttribute("Time",time)
@@ -159,14 +185,18 @@ game:GetService("RunService").PreRender:Connect(function(dt)
     line.Size=UDim2.new(time/4.62,-2,0,2)
     local cam=workspace.CurrentCamera
     local aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)
-    local height=math.max(shot.height,37/math.max(.1,aspect))*(hud.Visible and 1.14 or 1)
+    local height=math.max(shot.height,(selected<=4 and 37 or 27)/math.max(.1,aspect))*(hud.Visible and 1.14 or 1)
     if view==2 then height*=1.2 end
     if view==3 then height=math.max(height,32.5) end
     local center=V(0,(view==3 and shot.focus*.48 or shot.focus)-(hud.Visible and .4 or 0),0)
-    local yaw=({.094,.88,.33,(time-2.15)*.49})[view]
+    local family=selected>19 and math.floor((selected-20)/80)+1 or selected-4
+    local side=(family==11 or family==15) and -.86 or .88
+    local yaw=({.094,side,.33,(time-2.15)*.49})[view]
     local d=V(math.sin(yaw),view==3 and 1.85 or shot.tilt,math.cos(yaw)).Unit
+    if menu:picking() then height*=1.89 end
     local dist=math.min(57,height/(2*math.tan(math.rad(19))))
     cam.CameraType,cam.FieldOfView=Enum.CameraType.Scriptable,math.deg(2*math.atan(height/(2*dist)))
     cam.CFrame=CFrame.lookAt(center+d*dist,center)
+    if menu:picking() then cam.CFrame*=A(-math.atan(height*.167/dist),0,0) end
     cam.Focus=C(center)
 end)

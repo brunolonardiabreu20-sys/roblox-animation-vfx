@@ -1,0 +1,183 @@
+{
+  "streams": [
+    {
+      "width": 1280,
+      "height": 720,
+      "pix_fmt": "yuv420p",
+      "r_frame_rate": "24/1",
+      "duration": "75.000000",
+      "nb_frames": "1800"
+    }
+  ],
+  "chapters": [
+    {
+      "id": 0,
+      "time_base": "1/12288",
+      "start": 0,
+      "start_time": "0.000000",
+      "end": 61440,
+      "end_time": "5.000000",
+      "tags": {
+        "title": "Thunder Step"
+      }
+    },
+    {
+      "id": 1,
+      "time_base": "1/12288",
+      "start": 61440,
+      "start_time": "5.000000",
+      "end": 122880,
+      "end_time": "10.000000",
+      "tags": {
+        "title": "Perfect Dodge"
+      }
+    },
+    {
+      "id": 2,
+      "time_base": "1/12288",
+      "start": 122880,
+      "start_time": "10.000000",
+      "end": 184320,
+      "end_time": "15.000000",
+      "tags": {
+        "title": "Molten Cut"
+      }
+    },
+    {
+      "id": 3,
+      "time_base": "1/12288",
+      "start": 184320,
+      "start_time": "15.000000",
+      "end": 245760,
+      "end_time": "20.000000",
+      "tags": {
+        "title": "Frost Bloom"
+      }
+    },
+    {
+      "id": 4,
+      "time_base": "1/12288",
+      "start": 245760,
+      "start_time": "20.000000",
+      "end": 307200,
+      "end_time": "25.000000",
+      "tags": {
+        "title": "Echo Punch"
+      }
+    },
+    {
+      "id": 5,
+      "time_base": "1/12288",
+      "start": 307200,
+      "start_time": "25.000000",
+      "end": 368640,
+      "end_time": "30.000000",
+      "tags": {
+        "title": "Chain Storm"
+      }
+    },
+    {
+      "id": 6,
+      "time_base": "1/12288",
+      "start": 368640,
+      "start_time": "30.000000",
+      "end": 430080,
+      "end_time": "35.000000",
+      "tags": {
+        "title": "Gravity Sling"
+      }
+    },
+    {
+      "id": 7,
+      "time_base": "1/12288",
+      "start": 430080,
+      "start_time": "35.000000",
+      "end": 491520,
+      "end_time": "40.000000",
+      "tags": {
+        "title": "Portal Shot"
+      }
+    },
+    {
+      "id": 8,
+      "time_base": "1/12288",
+      "start": 491520,
+      "start_time": "40.000000",
+      "end": 552960,
+      "end_time": "45.000000",
+      "tags": {
+        "title": "Spell Thief"
+      }
+    },
+    {
+      "id": 9,
+      "time_base": "1/12288",
+      "start": 552960,
+      "start_time": "45.000000",
+      "end": 614400,
+      "end_time": "50.000000",
+      "tags": {
+        "title": "Mirror Maze"
+      }
+    },
+    {
+      "id": 10,
+      "time_base": "1/12288",
+      "start": 614400,
+      "start_time": "50.000000",
+      "end": 675840,
+      "end_time": "55.000000",
+      "tags": {
+        "title": "Frozen Second"
+      }
+    },
+    {
+      "id": 11,
+      "time_base": "1/12288",
+      "start": 675840,
+      "start_time": "55.000000",
+      "end": 737280,
+      "end_time": "60.000000",
+      "tags": {
+        "title": "Origami Dragon"
+      }
+    },
+    {
+      "id": 12,
+      "time_base": "1/12288",
+      "start": 737280,
+      "start_time": "60.000000",
+      "end": 798720,
+      "end_time": "65.000000",
+      "tags": {
+        "title": "Glassstorm"
+      }
+    },
+    {
+      "id": 13,
+      "time_base": "1/12288",
+      "start": 798720,
+      "start_time": "65.000000",
+      "end": 860160,
+      "end_time": "70.000000",
+      "tags": {
+        "title": "Arena Rewind"
+      }
+    },
+    {
+      "id": 14,
+      "time_base": "1/12288",
+      "start": 860160,
+      "start_time": "70.000000",
+      "end": 921600,
+      "end_time": "75.000000",
+      "tags": {
+        "title": "Heavenfall"
+      }
+    }
+  ],
+  "format": {
+    "duration": "75.000000"
+  },
+  "sha256": "96f60a23078e4dfb87aeafd88468de0f2918d69b26e329a547c5646a5fdabcf4"
+}

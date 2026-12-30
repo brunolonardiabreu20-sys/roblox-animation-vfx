@@ -1,0 +1,1201 @@
+ID,Effect,Shape,Motion,Palette
+1,Skybreaker,Sigil,Spin,Glacier
+2,Skybreaker,Sigil,Spin,Ember
+3,Skybreaker,Sigil,Spin,Orchid
+4,Skybreaker,Sigil,Spin,Jade
+5,Skybreaker,Sigil,Heartbeat,Glacier
+6,Skybreaker,Sigil,Heartbeat,Ember
+7,Skybreaker,Sigil,Heartbeat,Orchid
+8,Skybreaker,Sigil,Heartbeat,Jade
+9,Skybreaker,Sigil,Pendulum,Glacier
+10,Skybreaker,Sigil,Pendulum,Ember
+11,Skybreaker,Sigil,Pendulum,Orchid
+12,Skybreaker,Sigil,Pendulum,Jade
+13,Skybreaker,Sigil,Vortex,Glacier
+14,Skybreaker,Sigil,Vortex,Ember
+15,Skybreaker,Sigil,Vortex,Orchid
+16,Skybreaker,Sigil,Vortex,Jade
+17,Skybreaker,Double helix,Spin,Glacier
+18,Skybreaker,Double helix,Spin,Ember
+19,Skybreaker,Double helix,Spin,Orchid
+20,Skybreaker,Double helix,Spin,Jade
+21,Skybreaker,Double helix,Heartbeat,Glacier
+22,Skybreaker,Double helix,Heartbeat,Ember
+23,Skybreaker,Double helix,Heartbeat,Orchid
+24,Skybreaker,Double helix,Heartbeat,Jade
+25,Skybreaker,Double helix,Pendulum,Glacier
+26,Skybreaker,Double helix,Pendulum,Ember
+27,Skybreaker,Double helix,Pendulum,Orchid
+28,Skybreaker,Double helix,Pendulum,Jade
+29,Skybreaker,Double helix,Vortex,Glacier
+30,Skybreaker,Double helix,Vortex,Ember
+31,Skybreaker,Double helix,Vortex,Orchid
+32,Skybreaker,Double helix,Vortex,Jade
+33,Skybreaker,Shards,Spin,Glacier
+34,Skybreaker,Shards,Spin,Ember
+35,Skybreaker,Shards,Spin,Orchid
+36,Skybreaker,Shards,Spin,Jade
+37,Skybreaker,Shards,Heartbeat,Glacier
+38,Skybreaker,Shards,Heartbeat,Ember
+39,Skybreaker,Shards,Heartbeat,Orchid
+40,Skybreaker,Shards,Heartbeat,Jade
+41,Skybreaker,Shards,Pendulum,Glacier
+42,Skybreaker,Shards,Pendulum,Ember
+43,Skybreaker,Shards,Pendulum,Orchid
+44,Skybreaker,Shards,Pendulum,Jade
+45,Skybreaker,Shards,Vortex,Glacier
+46,Skybreaker,Shards,Vortex,Ember
+47,Skybreaker,Shards,Vortex,Orchid
+48,Skybreaker,Shards,Vortex,Jade
+49,Skybreaker,Lotus,Spin,Glacier
+50,Skybreaker,Lotus,Spin,Ember
+51,Skybreaker,Lotus,Spin,Orchid
+52,Skybreaker,Lotus,Spin,Jade
+53,Skybreaker,Lotus,Heartbeat,Glacier
+54,Skybreaker,Lotus,Heartbeat,Ember
+55,Skybreaker,Lotus,Heartbeat,Orchid
+56,Skybreaker,Lotus,Heartbeat,Jade
+57,Skybreaker,Lotus,Pendulum,Glacier
+58,Skybreaker,Lotus,Pendulum,Ember
+59,Skybreaker,Lotus,Pendulum,Orchid
+60,Skybreaker,Lotus,Pendulum,Jade
+61,Skybreaker,Lotus,Vortex,Glacier
+62,Skybreaker,Lotus,Vortex,Ember
+63,Skybreaker,Lotus,Vortex,Orchid
+64,Skybreaker,Lotus,Vortex,Jade
+65,Skybreaker,Talons,Spin,Glacier
+66,Skybreaker,Talons,Spin,Ember
+67,Skybreaker,Talons,Spin,Orchid
+68,Skybreaker,Talons,Spin,Jade
+69,Skybreaker,Talons,Heartbeat,Glacier
+70,Skybreaker,Talons,Heartbeat,Ember
+71,Skybreaker,Talons,Heartbeat,Orchid
+72,Skybreaker,Talons,Heartbeat,Jade
+73,Skybreaker,Talons,Pendulum,Glacier
+74,Skybreaker,Talons,Pendulum,Ember
+75,Skybreaker,Talons,Pendulum,Orchid
+76,Skybreaker,Talons,Pendulum,Jade
+77,Skybreaker,Talons,Vortex,Glacier
+78,Skybreaker,Talons,Vortex,Ember
+79,Skybreaker,Talons,Vortex,Orchid
+80,Skybreaker,Talons,Vortex,Jade
+81,Cinderfall,Sigil,Spin,Glacier
+82,Cinderfall,Sigil,Spin,Ember
+83,Cinderfall,Sigil,Spin,Orchid
+84,Cinderfall,Sigil,Spin,Jade
+85,Cinderfall,Sigil,Heartbeat,Glacier
+86,Cinderfall,Sigil,Heartbeat,Ember
+87,Cinderfall,Sigil,Heartbeat,Orchid
+88,Cinderfall,Sigil,Heartbeat,Jade
+89,Cinderfall,Sigil,Pendulum,Glacier
+90,Cinderfall,Sigil,Pendulum,Ember
+91,Cinderfall,Sigil,Pendulum,Orchid
+92,Cinderfall,Sigil,Pendulum,Jade
+93,Cinderfall,Sigil,Vortex,Glacier
+94,Cinderfall,Sigil,Vortex,Ember
+95,Cinderfall,Sigil,Vortex,Orchid
+96,Cinderfall,Sigil,Vortex,Jade
+97,Cinderfall,Double helix,Spin,Glacier
+98,Cinderfall,Double helix,Spin,Ember
+99,Cinderfall,Double helix,Spin,Orchid
+100,Cinderfall,Double helix,Spin,Jade
+101,Cinderfall,Double helix,Heartbeat,Glacier
+102,Cinderfall,Double helix,Heartbeat,Ember
+103,Cinderfall,Double helix,Heartbeat,Orchid
+104,Cinderfall,Double helix,Heartbeat,Jade
+105,Cinderfall,Double helix,Pendulum,Glacier
+106,Cinderfall,Double helix,Pendulum,Ember
+107,Cinderfall,Double helix,Pendulum,Orchid
+108,Cinderfall,Double helix,Pendulum,Jade
+109,Cinderfall,Double helix,Vortex,Glacier
+110,Cinderfall,Double helix,Vortex,Ember
+111,Cinderfall,Double helix,Vortex,Orchid
+112,Cinderfall,Double helix,Vortex,Jade
+113,Cinderfall,Shards,Spin,Glacier
+114,Cinderfall,Shards,Spin,Ember
+115,Cinderfall,Shards,Spin,Orchid
+116,Cinderfall,Shards,Spin,Jade
+117,Cinderfall,Shards,Heartbeat,Glacier
+118,Cinderfall,Shards,Heartbeat,Ember
+119,Cinderfall,Shards,Heartbeat,Orchid
+120,Cinderfall,Shards,Heartbeat,Jade
+121,Cinderfall,Shards,Pendulum,Glacier
+122,Cinderfall,Shards,Pendulum,Ember
+123,Cinderfall,Shards,Pendulum,Orchid
+124,Cinderfall,Shards,Pendulum,Jade
+125,Cinderfall,Shards,Vortex,Glacier
+126,Cinderfall,Shards,Vortex,Ember
+127,Cinderfall,Shards,Vortex,Orchid
+128,Cinderfall,Shards,Vortex,Jade
+129,Cinderfall,Lotus,Spin,Glacier
+130,Cinderfall,Lotus,Spin,Ember
+131,Cinderfall,Lotus,Spin,Orchid
+132,Cinderfall,Lotus,Spin,Jade
+133,Cinderfall,Lotus,Heartbeat,Glacier
+134,Cinderfall,Lotus,Heartbeat,Ember
+135,Cinderfall,Lotus,Heartbeat,Orchid
+136,Cinderfall,Lotus,Heartbeat,Jade
+137,Cinderfall,Lotus,Pendulum,Glacier
+138,Cinderfall,Lotus,Pendulum,Ember
+139,Cinderfall,Lotus,Pendulum,Orchid
+140,Cinderfall,Lotus,Pendulum,Jade
+141,Cinderfall,Lotus,Vortex,Glacier
+142,Cinderfall,Lotus,Vortex,Ember
+143,Cinderfall,Lotus,Vortex,Orchid
+144,Cinderfall,Lotus,Vortex,Jade
+145,Cinderfall,Talons,Spin,Glacier
+146,Cinderfall,Talons,Spin,Ember
+147,Cinderfall,Talons,Spin,Orchid
+148,Cinderfall,Talons,Spin,Jade
+149,Cinderfall,Talons,Heartbeat,Glacier
+150,Cinderfall,Talons,Heartbeat,Ember
+151,Cinderfall,Talons,Heartbeat,Orchid
+152,Cinderfall,Talons,Heartbeat,Jade
+153,Cinderfall,Talons,Pendulum,Glacier
+154,Cinderfall,Talons,Pendulum,Ember
+155,Cinderfall,Talons,Pendulum,Orchid
+156,Cinderfall,Talons,Pendulum,Jade
+157,Cinderfall,Talons,Vortex,Glacier
+158,Cinderfall,Talons,Vortex,Ember
+159,Cinderfall,Talons,Vortex,Orchid
+160,Cinderfall,Talons,Vortex,Jade
+161,Rose Aegis,Sigil,Spin,Glacier
+162,Rose Aegis,Sigil,Spin,Ember
+163,Rose Aegis,Sigil,Spin,Orchid
+164,Rose Aegis,Sigil,Spin,Jade
+165,Rose Aegis,Sigil,Heartbeat,Glacier
+166,Rose Aegis,Sigil,Heartbeat,Ember
+167,Rose Aegis,Sigil,Heartbeat,Orchid
+168,Rose Aegis,Sigil,Heartbeat,Jade
+169,Rose Aegis,Sigil,Pendulum,Glacier
+170,Rose Aegis,Sigil,Pendulum,Ember
+171,Rose Aegis,Sigil,Pendulum,Orchid
+172,Rose Aegis,Sigil,Pendulum,Jade
+173,Rose Aegis,Sigil,Vortex,Glacier
+174,Rose Aegis,Sigil,Vortex,Ember
+175,Rose Aegis,Sigil,Vortex,Orchid
+176,Rose Aegis,Sigil,Vortex,Jade
+177,Rose Aegis,Double helix,Spin,Glacier
+178,Rose Aegis,Double helix,Spin,Ember
+179,Rose Aegis,Double helix,Spin,Orchid
+180,Rose Aegis,Double helix,Spin,Jade
+181,Rose Aegis,Double helix,Heartbeat,Glacier
+182,Rose Aegis,Double helix,Heartbeat,Ember
+183,Rose Aegis,Double helix,Heartbeat,Orchid
+184,Rose Aegis,Double helix,Heartbeat,Jade
+185,Rose Aegis,Double helix,Pendulum,Glacier
+186,Rose Aegis,Double helix,Pendulum,Ember
+187,Rose Aegis,Double helix,Pendulum,Orchid
+188,Rose Aegis,Double helix,Pendulum,Jade
+189,Rose Aegis,Double helix,Vortex,Glacier
+190,Rose Aegis,Double helix,Vortex,Ember
+191,Rose Aegis,Double helix,Vortex,Orchid
+192,Rose Aegis,Double helix,Vortex,Jade
+193,Rose Aegis,Shards,Spin,Glacier
+194,Rose Aegis,Shards,Spin,Ember
+195,Rose Aegis,Shards,Spin,Orchid
+196,Rose Aegis,Shards,Spin,Jade
+197,Rose Aegis,Shards,Heartbeat,Glacier
+198,Rose Aegis,Shards,Heartbeat,Ember
+199,Rose Aegis,Shards,Heartbeat,Orchid
+200,Rose Aegis,Shards,Heartbeat,Jade
+201,Rose Aegis,Shards,Pendulum,Glacier
+202,Rose Aegis,Shards,Pendulum,Ember
+203,Rose Aegis,Shards,Pendulum,Orchid
+204,Rose Aegis,Shards,Pendulum,Jade
+205,Rose Aegis,Shards,Vortex,Glacier
+206,Rose Aegis,Shards,Vortex,Ember
+207,Rose Aegis,Shards,Vortex,Orchid
+208,Rose Aegis,Shards,Vortex,Jade
+209,Rose Aegis,Lotus,Spin,Glacier
+210,Rose Aegis,Lotus,Spin,Ember
+211,Rose Aegis,Lotus,Spin,Orchid
+212,Rose Aegis,Lotus,Spin,Jade
+213,Rose Aegis,Lotus,Heartbeat,Glacier
+214,Rose Aegis,Lotus,Heartbeat,Ember
+215,Rose Aegis,Lotus,Heartbeat,Orchid
+216,Rose Aegis,Lotus,Heartbeat,Jade
+217,Rose Aegis,Lotus,Pendulum,Glacier
+218,Rose Aegis,Lotus,Pendulum,Ember
+219,Rose Aegis,Lotus,Pendulum,Orchid
+220,Rose Aegis,Lotus,Pendulum,Jade
+221,Rose Aegis,Lotus,Vortex,Glacier
+222,Rose Aegis,Lotus,Vortex,Ember
+223,Rose Aegis,Lotus,Vortex,Orchid
+224,Rose Aegis,Lotus,Vortex,Jade
+225,Rose Aegis,Talons,Spin,Glacier
+226,Rose Aegis,Talons,Spin,Ember
+227,Rose Aegis,Talons,Spin,Orchid
+228,Rose Aegis,Talons,Spin,Jade
+229,Rose Aegis,Talons,Heartbeat,Glacier
+230,Rose Aegis,Talons,Heartbeat,Ember
+231,Rose Aegis,Talons,Heartbeat,Orchid
+232,Rose Aegis,Talons,Heartbeat,Jade
+233,Rose Aegis,Talons,Pendulum,Glacier
+234,Rose Aegis,Talons,Pendulum,Ember
+235,Rose Aegis,Talons,Pendulum,Orchid
+236,Rose Aegis,Talons,Pendulum,Jade
+237,Rose Aegis,Talons,Vortex,Glacier
+238,Rose Aegis,Talons,Vortex,Ember
+239,Rose Aegis,Talons,Vortex,Orchid
+240,Rose Aegis,Talons,Vortex,Jade
+241,Northstar,Sigil,Spin,Glacier
+242,Northstar,Sigil,Spin,Ember
+243,Northstar,Sigil,Spin,Orchid
+244,Northstar,Sigil,Spin,Jade
+245,Northstar,Sigil,Heartbeat,Glacier
+246,Northstar,Sigil,Heartbeat,Ember
+247,Northstar,Sigil,Heartbeat,Orchid
+248,Northstar,Sigil,Heartbeat,Jade
+249,Northstar,Sigil,Pendulum,Glacier
+250,Northstar,Sigil,Pendulum,Ember
+251,Northstar,Sigil,Pendulum,Orchid
+252,Northstar,Sigil,Pendulum,Jade
+253,Northstar,Sigil,Vortex,Glacier
+254,Northstar,Sigil,Vortex,Ember
+255,Northstar,Sigil,Vortex,Orchid
+256,Northstar,Sigil,Vortex,Jade
+257,Northstar,Double helix,Spin,Glacier
+258,Northstar,Double helix,Spin,Ember
+259,Northstar,Double helix,Spin,Orchid
+260,Northstar,Double helix,Spin,Jade
+261,Northstar,Double helix,Heartbeat,Glacier
+262,Northstar,Double helix,Heartbeat,Ember
+263,Northstar,Double helix,Heartbeat,Orchid
+264,Northstar,Double helix,Heartbeat,Jade
+265,Northstar,Double helix,Pendulum,Glacier
+266,Northstar,Double helix,Pendulum,Ember
+267,Northstar,Double helix,Pendulum,Orchid
+268,Northstar,Double helix,Pendulum,Jade
+269,Northstar,Double helix,Vortex,Glacier
+270,Northstar,Double helix,Vortex,Ember
+271,Northstar,Double helix,Vortex,Orchid
+272,Northstar,Double helix,Vortex,Jade
+273,Northstar,Shards,Spin,Glacier
+274,Northstar,Shards,Spin,Ember
+275,Northstar,Shards,Spin,Orchid
+276,Northstar,Shards,Spin,Jade
+277,Northstar,Shards,Heartbeat,Glacier
+278,Northstar,Shards,Heartbeat,Ember
+279,Northstar,Shards,Heartbeat,Orchid
+280,Northstar,Shards,Heartbeat,Jade
+281,Northstar,Shards,Pendulum,Glacier
+282,Northstar,Shards,Pendulum,Ember
+283,Northstar,Shards,Pendulum,Orchid
+284,Northstar,Shards,Pendulum,Jade
+285,Northstar,Shards,Vortex,Glacier
+286,Northstar,Shards,Vortex,Ember
+287,Northstar,Shards,Vortex,Orchid
+288,Northstar,Shards,Vortex,Jade
+289,Northstar,Lotus,Spin,Glacier
+290,Northstar,Lotus,Spin,Ember
+291,Northstar,Lotus,Spin,Orchid
+292,Northstar,Lotus,Spin,Jade
+293,Northstar,Lotus,Heartbeat,Glacier
+294,Northstar,Lotus,Heartbeat,Ember
+295,Northstar,Lotus,Heartbeat,Orchid
+296,Northstar,Lotus,Heartbeat,Jade
+297,Northstar,Lotus,Pendulum,Glacier
+298,Northstar,Lotus,Pendulum,Ember
+299,Northstar,Lotus,Pendulum,Orchid
+300,Northstar,Lotus,Pendulum,Jade
+301,Northstar,Lotus,Vortex,Glacier
+302,Northstar,Lotus,Vortex,Ember
+303,Northstar,Lotus,Vortex,Orchid
+304,Northstar,Lotus,Vortex,Jade
+305,Northstar,Talons,Spin,Glacier
+306,Northstar,Talons,Spin,Ember
+307,Northstar,Talons,Spin,Orchid
+308,Northstar,Talons,Spin,Jade
+309,Northstar,Talons,Heartbeat,Glacier
+310,Northstar,Talons,Heartbeat,Ember
+311,Northstar,Talons,Heartbeat,Orchid
+312,Northstar,Talons,Heartbeat,Jade
+313,Northstar,Talons,Pendulum,Glacier
+314,Northstar,Talons,Pendulum,Ember
+315,Northstar,Talons,Pendulum,Orchid
+316,Northstar,Talons,Pendulum,Jade
+317,Northstar,Talons,Vortex,Glacier
+318,Northstar,Talons,Vortex,Ember
+319,Northstar,Talons,Vortex,Orchid
+320,Northstar,Talons,Vortex,Jade
+321,Garnet Lance,Sigil,Spin,Glacier
+322,Garnet Lance,Sigil,Spin,Ember
+323,Garnet Lance,Sigil,Spin,Orchid
+324,Garnet Lance,Sigil,Spin,Jade
+325,Garnet Lance,Sigil,Heartbeat,Glacier
+326,Garnet Lance,Sigil,Heartbeat,Ember
+327,Garnet Lance,Sigil,Heartbeat,Orchid
+328,Garnet Lance,Sigil,Heartbeat,Jade
+329,Garnet Lance,Sigil,Pendulum,Glacier
+330,Garnet Lance,Sigil,Pendulum,Ember
+331,Garnet Lance,Sigil,Pendulum,Orchid
+332,Garnet Lance,Sigil,Pendulum,Jade
+333,Garnet Lance,Sigil,Vortex,Glacier
+334,Garnet Lance,Sigil,Vortex,Ember
+335,Garnet Lance,Sigil,Vortex,Orchid
+336,Garnet Lance,Sigil,Vortex,Jade
+337,Garnet Lance,Double helix,Spin,Glacier
+338,Garnet Lance,Double helix,Spin,Ember
+339,Garnet Lance,Double helix,Spin,Orchid
+340,Garnet Lance,Double helix,Spin,Jade
+341,Garnet Lance,Double helix,Heartbeat,Glacier
+342,Garnet Lance,Double helix,Heartbeat,Ember
+343,Garnet Lance,Double helix,Heartbeat,Orchid
+344,Garnet Lance,Double helix,Heartbeat,Jade
+345,Garnet Lance,Double helix,Pendulum,Glacier
+346,Garnet Lance,Double helix,Pendulum,Ember
+347,Garnet Lance,Double helix,Pendulum,Orchid
+348,Garnet Lance,Double helix,Pendulum,Jade
+349,Garnet Lance,Double helix,Vortex,Glacier
+350,Garnet Lance,Double helix,Vortex,Ember
+351,Garnet Lance,Double helix,Vortex,Orchid
+352,Garnet Lance,Double helix,Vortex,Jade
+353,Garnet Lance,Shards,Spin,Glacier
+354,Garnet Lance,Shards,Spin,Ember
+355,Garnet Lance,Shards,Spin,Orchid
+356,Garnet Lance,Shards,Spin,Jade
+357,Garnet Lance,Shards,Heartbeat,Glacier
+358,Garnet Lance,Shards,Heartbeat,Ember
+359,Garnet Lance,Shards,Heartbeat,Orchid
+360,Garnet Lance,Shards,Heartbeat,Jade
+361,Garnet Lance,Shards,Pendulum,Glacier
+362,Garnet Lance,Shards,Pendulum,Ember
+363,Garnet Lance,Shards,Pendulum,Orchid
+364,Garnet Lance,Shards,Pendulum,Jade
+365,Garnet Lance,Shards,Vortex,Glacier
+366,Garnet Lance,Shards,Vortex,Ember
+367,Garnet Lance,Shards,Vortex,Orchid
+368,Garnet Lance,Shards,Vortex,Jade
+369,Garnet Lance,Lotus,Spin,Glacier
+370,Garnet Lance,Lotus,Spin,Ember
+371,Garnet Lance,Lotus,Spin,Orchid
+372,Garnet Lance,Lotus,Spin,Jade
+373,Garnet Lance,Lotus,Heartbeat,Glacier
+374,Garnet Lance,Lotus,Heartbeat,Ember
+375,Garnet Lance,Lotus,Heartbeat,Orchid
+376,Garnet Lance,Lotus,Heartbeat,Jade
+377,Garnet Lance,Lotus,Pendulum,Glacier
+378,Garnet Lance,Lotus,Pendulum,Ember
+379,Garnet Lance,Lotus,Pendulum,Orchid
+380,Garnet Lance,Lotus,Pendulum,Jade
+381,Garnet Lance,Lotus,Vortex,Glacier
+382,Garnet Lance,Lotus,Vortex,Ember
+383,Garnet Lance,Lotus,Vortex,Orchid
+384,Garnet Lance,Lotus,Vortex,Jade
+385,Garnet Lance,Talons,Spin,Glacier
+386,Garnet Lance,Talons,Spin,Ember
+387,Garnet Lance,Talons,Spin,Orchid
+388,Garnet Lance,Talons,Spin,Jade
+389,Garnet Lance,Talons,Heartbeat,Glacier
+390,Garnet Lance,Talons,Heartbeat,Ember
+391,Garnet Lance,Talons,Heartbeat,Orchid
+392,Garnet Lance,Talons,Heartbeat,Jade
+393,Garnet Lance,Talons,Pendulum,Glacier
+394,Garnet Lance,Talons,Pendulum,Ember
+395,Garnet Lance,Talons,Pendulum,Orchid
+396,Garnet Lance,Talons,Pendulum,Jade
+397,Garnet Lance,Talons,Vortex,Glacier
+398,Garnet Lance,Talons,Vortex,Ember
+399,Garnet Lance,Talons,Vortex,Orchid
+400,Garnet Lance,Talons,Vortex,Jade
+401,Violet Caldera,Sigil,Spin,Glacier
+402,Violet Caldera,Sigil,Spin,Ember
+403,Violet Caldera,Sigil,Spin,Orchid
+404,Violet Caldera,Sigil,Spin,Jade
+405,Violet Caldera,Sigil,Heartbeat,Glacier
+406,Violet Caldera,Sigil,Heartbeat,Ember
+407,Violet Caldera,Sigil,Heartbeat,Orchid
+408,Violet Caldera,Sigil,Heartbeat,Jade
+409,Violet Caldera,Sigil,Pendulum,Glacier
+410,Violet Caldera,Sigil,Pendulum,Ember
+411,Violet Caldera,Sigil,Pendulum,Orchid
+412,Violet Caldera,Sigil,Pendulum,Jade
+413,Violet Caldera,Sigil,Vortex,Glacier
+414,Violet Caldera,Sigil,Vortex,Ember
+415,Violet Caldera,Sigil,Vortex,Orchid
+416,Violet Caldera,Sigil,Vortex,Jade
+417,Violet Caldera,Double helix,Spin,Glacier
+418,Violet Caldera,Double helix,Spin,Ember
+419,Violet Caldera,Double helix,Spin,Orchid
+420,Violet Caldera,Double helix,Spin,Jade
+421,Violet Caldera,Double helix,Heartbeat,Glacier
+422,Violet Caldera,Double helix,Heartbeat,Ember
+423,Violet Caldera,Double helix,Heartbeat,Orchid
+424,Violet Caldera,Double helix,Heartbeat,Jade
+425,Violet Caldera,Double helix,Pendulum,Glacier
+426,Violet Caldera,Double helix,Pendulum,Ember
+427,Violet Caldera,Double helix,Pendulum,Orchid
+428,Violet Caldera,Double helix,Pendulum,Jade
+429,Violet Caldera,Double helix,Vortex,Glacier
+430,Violet Caldera,Double helix,Vortex,Ember
+431,Violet Caldera,Double helix,Vortex,Orchid
+432,Violet Caldera,Double helix,Vortex,Jade
+433,Violet Caldera,Shards,Spin,Glacier
+434,Violet Caldera,Shards,Spin,Ember
+435,Violet Caldera,Shards,Spin,Orchid
+436,Violet Caldera,Shards,Spin,Jade
+437,Violet Caldera,Shards,Heartbeat,Glacier
+438,Violet Caldera,Shards,Heartbeat,Ember
+439,Violet Caldera,Shards,Heartbeat,Orchid
+440,Violet Caldera,Shards,Heartbeat,Jade
+441,Violet Caldera,Shards,Pendulum,Glacier
+442,Violet Caldera,Shards,Pendulum,Ember
+443,Violet Caldera,Shards,Pendulum,Orchid
+444,Violet Caldera,Shards,Pendulum,Jade
+445,Violet Caldera,Shards,Vortex,Glacier
+446,Violet Caldera,Shards,Vortex,Ember
+447,Violet Caldera,Shards,Vortex,Orchid
+448,Violet Caldera,Shards,Vortex,Jade
+449,Violet Caldera,Lotus,Spin,Glacier
+450,Violet Caldera,Lotus,Spin,Ember
+451,Violet Caldera,Lotus,Spin,Orchid
+452,Violet Caldera,Lotus,Spin,Jade
+453,Violet Caldera,Lotus,Heartbeat,Glacier
+454,Violet Caldera,Lotus,Heartbeat,Ember
+455,Violet Caldera,Lotus,Heartbeat,Orchid
+456,Violet Caldera,Lotus,Heartbeat,Jade
+457,Violet Caldera,Lotus,Pendulum,Glacier
+458,Violet Caldera,Lotus,Pendulum,Ember
+459,Violet Caldera,Lotus,Pendulum,Orchid
+460,Violet Caldera,Lotus,Pendulum,Jade
+461,Violet Caldera,Lotus,Vortex,Glacier
+462,Violet Caldera,Lotus,Vortex,Ember
+463,Violet Caldera,Lotus,Vortex,Orchid
+464,Violet Caldera,Lotus,Vortex,Jade
+465,Violet Caldera,Talons,Spin,Glacier
+466,Violet Caldera,Talons,Spin,Ember
+467,Violet Caldera,Talons,Spin,Orchid
+468,Violet Caldera,Talons,Spin,Jade
+469,Violet Caldera,Talons,Heartbeat,Glacier
+470,Violet Caldera,Talons,Heartbeat,Ember
+471,Violet Caldera,Talons,Heartbeat,Orchid
+472,Violet Caldera,Talons,Heartbeat,Jade
+473,Violet Caldera,Talons,Pendulum,Glacier
+474,Violet Caldera,Talons,Pendulum,Ember
+475,Violet Caldera,Talons,Pendulum,Orchid
+476,Violet Caldera,Talons,Pendulum,Jade
+477,Violet Caldera,Talons,Vortex,Glacier
+478,Violet Caldera,Talons,Vortex,Ember
+479,Violet Caldera,Talons,Vortex,Orchid
+480,Violet Caldera,Talons,Vortex,Jade
+481,Ember Pulse,Sigil,Spin,Glacier
+482,Ember Pulse,Sigil,Spin,Ember
+483,Ember Pulse,Sigil,Spin,Orchid
+484,Ember Pulse,Sigil,Spin,Jade
+485,Ember Pulse,Sigil,Heartbeat,Glacier
+486,Ember Pulse,Sigil,Heartbeat,Ember
+487,Ember Pulse,Sigil,Heartbeat,Orchid
+488,Ember Pulse,Sigil,Heartbeat,Jade
+489,Ember Pulse,Sigil,Pendulum,Glacier
+490,Ember Pulse,Sigil,Pendulum,Ember
+491,Ember Pulse,Sigil,Pendulum,Orchid
+492,Ember Pulse,Sigil,Pendulum,Jade
+493,Ember Pulse,Sigil,Vortex,Glacier
+494,Ember Pulse,Sigil,Vortex,Ember
+495,Ember Pulse,Sigil,Vortex,Orchid
+496,Ember Pulse,Sigil,Vortex,Jade
+497,Ember Pulse,Double helix,Spin,Glacier
+498,Ember Pulse,Double helix,Spin,Ember
+499,Ember Pulse,Double helix,Spin,Orchid
+500,Ember Pulse,Double helix,Spin,Jade
+501,Ember Pulse,Double helix,Heartbeat,Glacier
+502,Ember Pulse,Double helix,Heartbeat,Ember
+503,Ember Pulse,Double helix,Heartbeat,Orchid
+504,Ember Pulse,Double helix,Heartbeat,Jade
+505,Ember Pulse,Double helix,Pendulum,Glacier
+506,Ember Pulse,Double helix,Pendulum,Ember
+507,Ember Pulse,Double helix,Pendulum,Orchid
+508,Ember Pulse,Double helix,Pendulum,Jade
+509,Ember Pulse,Double helix,Vortex,Glacier
+510,Ember Pulse,Double helix,Vortex,Ember
+511,Ember Pulse,Double helix,Vortex,Orchid
+512,Ember Pulse,Double helix,Vortex,Jade
+513,Ember Pulse,Shards,Spin,Glacier
+514,Ember Pulse,Shards,Spin,Ember
+515,Ember Pulse,Shards,Spin,Orchid
+516,Ember Pulse,Shards,Spin,Jade
+517,Ember Pulse,Shards,Heartbeat,Glacier
+518,Ember Pulse,Shards,Heartbeat,Ember
+519,Ember Pulse,Shards,Heartbeat,Orchid
+520,Ember Pulse,Shards,Heartbeat,Jade
+521,Ember Pulse,Shards,Pendulum,Glacier
+522,Ember Pulse,Shards,Pendulum,Ember
+523,Ember Pulse,Shards,Pendulum,Orchid
+524,Ember Pulse,Shards,Pendulum,Jade
+525,Ember Pulse,Shards,Vortex,Glacier
+526,Ember Pulse,Shards,Vortex,Ember
+527,Ember Pulse,Shards,Vortex,Orchid
+528,Ember Pulse,Shards,Vortex,Jade
+529,Ember Pulse,Lotus,Spin,Glacier
+530,Ember Pulse,Lotus,Spin,Ember
+531,Ember Pulse,Lotus,Spin,Orchid
+532,Ember Pulse,Lotus,Spin,Jade
+533,Ember Pulse,Lotus,Heartbeat,Glacier
+534,Ember Pulse,Lotus,Heartbeat,Ember
+535,Ember Pulse,Lotus,Heartbeat,Orchid
+536,Ember Pulse,Lotus,Heartbeat,Jade
+537,Ember Pulse,Lotus,Pendulum,Glacier
+538,Ember Pulse,Lotus,Pendulum,Ember
+539,Ember Pulse,Lotus,Pendulum,Orchid
+540,Ember Pulse,Lotus,Pendulum,Jade
+541,Ember Pulse,Lotus,Vortex,Glacier
+542,Ember Pulse,Lotus,Vortex,Ember
+543,Ember Pulse,Lotus,Vortex,Orchid
+544,Ember Pulse,Lotus,Vortex,Jade
+545,Ember Pulse,Talons,Spin,Glacier
+546,Ember Pulse,Talons,Spin,Ember
+547,Ember Pulse,Talons,Spin,Orchid
+548,Ember Pulse,Talons,Spin,Jade
+549,Ember Pulse,Talons,Heartbeat,Glacier
+550,Ember Pulse,Talons,Heartbeat,Ember
+551,Ember Pulse,Talons,Heartbeat,Orchid
+552,Ember Pulse,Talons,Heartbeat,Jade
+553,Ember Pulse,Talons,Pendulum,Glacier
+554,Ember Pulse,Talons,Pendulum,Ember
+555,Ember Pulse,Talons,Pendulum,Orchid
+556,Ember Pulse,Talons,Pendulum,Jade
+557,Ember Pulse,Talons,Vortex,Glacier
+558,Ember Pulse,Talons,Vortex,Ember
+559,Ember Pulse,Talons,Vortex,Orchid
+560,Ember Pulse,Talons,Vortex,Jade
+561,Pyre,Sigil,Spin,Glacier
+562,Pyre,Sigil,Spin,Ember
+563,Pyre,Sigil,Spin,Orchid
+564,Pyre,Sigil,Spin,Jade
+565,Pyre,Sigil,Heartbeat,Glacier
+566,Pyre,Sigil,Heartbeat,Ember
+567,Pyre,Sigil,Heartbeat,Orchid
+568,Pyre,Sigil,Heartbeat,Jade
+569,Pyre,Sigil,Pendulum,Glacier
+570,Pyre,Sigil,Pendulum,Ember
+571,Pyre,Sigil,Pendulum,Orchid
+572,Pyre,Sigil,Pendulum,Jade
+573,Pyre,Sigil,Vortex,Glacier
+574,Pyre,Sigil,Vortex,Ember
+575,Pyre,Sigil,Vortex,Orchid
+576,Pyre,Sigil,Vortex,Jade
+577,Pyre,Double helix,Spin,Glacier
+578,Pyre,Double helix,Spin,Ember
+579,Pyre,Double helix,Spin,Orchid
+580,Pyre,Double helix,Spin,Jade
+581,Pyre,Double helix,Heartbeat,Glacier
+582,Pyre,Double helix,Heartbeat,Ember
+583,Pyre,Double helix,Heartbeat,Orchid
+584,Pyre,Double helix,Heartbeat,Jade
+585,Pyre,Double helix,Pendulum,Glacier
+586,Pyre,Double helix,Pendulum,Ember
+587,Pyre,Double helix,Pendulum,Orchid
+588,Pyre,Double helix,Pendulum,Jade
+589,Pyre,Double helix,Vortex,Glacier
+590,Pyre,Double helix,Vortex,Ember
+591,Pyre,Double helix,Vortex,Orchid
+592,Pyre,Double helix,Vortex,Jade
+593,Pyre,Shards,Spin,Glacier
+594,Pyre,Shards,Spin,Ember
+595,Pyre,Shards,Spin,Orchid
+596,Pyre,Shards,Spin,Jade
+597,Pyre,Shards,Heartbeat,Glacier
+598,Pyre,Shards,Heartbeat,Ember
+599,Pyre,Shards,Heartbeat,Orchid
+600,Pyre,Shards,Heartbeat,Jade
+601,Pyre,Shards,Pendulum,Glacier
+602,Pyre,Shards,Pendulum,Ember
+603,Pyre,Shards,Pendulum,Orchid
+604,Pyre,Shards,Pendulum,Jade
+605,Pyre,Shards,Vortex,Glacier
+606,Pyre,Shards,Vortex,Ember
+607,Pyre,Shards,Vortex,Orchid
+608,Pyre,Shards,Vortex,Jade
+609,Pyre,Lotus,Spin,Glacier
+610,Pyre,Lotus,Spin,Ember
+611,Pyre,Lotus,Spin,Orchid
+612,Pyre,Lotus,Spin,Jade
+613,Pyre,Lotus,Heartbeat,Glacier
+614,Pyre,Lotus,Heartbeat,Ember
+615,Pyre,Lotus,Heartbeat,Orchid
+616,Pyre,Lotus,Heartbeat,Jade
+617,Pyre,Lotus,Pendulum,Glacier
+618,Pyre,Lotus,Pendulum,Ember
+619,Pyre,Lotus,Pendulum,Orchid
+620,Pyre,Lotus,Pendulum,Jade
+621,Pyre,Lotus,Vortex,Glacier
+622,Pyre,Lotus,Vortex,Ember
+623,Pyre,Lotus,Vortex,Orchid
+624,Pyre,Lotus,Vortex,Jade
+625,Pyre,Talons,Spin,Glacier
+626,Pyre,Talons,Spin,Ember
+627,Pyre,Talons,Spin,Orchid
+628,Pyre,Talons,Spin,Jade
+629,Pyre,Talons,Heartbeat,Glacier
+630,Pyre,Talons,Heartbeat,Ember
+631,Pyre,Talons,Heartbeat,Orchid
+632,Pyre,Talons,Heartbeat,Jade
+633,Pyre,Talons,Pendulum,Glacier
+634,Pyre,Talons,Pendulum,Ember
+635,Pyre,Talons,Pendulum,Orchid
+636,Pyre,Talons,Pendulum,Jade
+637,Pyre,Talons,Vortex,Glacier
+638,Pyre,Talons,Vortex,Ember
+639,Pyre,Talons,Vortex,Orchid
+640,Pyre,Talons,Vortex,Jade
+641,Abyssal Eye,Sigil,Spin,Glacier
+642,Abyssal Eye,Sigil,Spin,Ember
+643,Abyssal Eye,Sigil,Spin,Orchid
+644,Abyssal Eye,Sigil,Spin,Jade
+645,Abyssal Eye,Sigil,Heartbeat,Glacier
+646,Abyssal Eye,Sigil,Heartbeat,Ember
+647,Abyssal Eye,Sigil,Heartbeat,Orchid
+648,Abyssal Eye,Sigil,Heartbeat,Jade
+649,Abyssal Eye,Sigil,Pendulum,Glacier
+650,Abyssal Eye,Sigil,Pendulum,Ember
+651,Abyssal Eye,Sigil,Pendulum,Orchid
+652,Abyssal Eye,Sigil,Pendulum,Jade
+653,Abyssal Eye,Sigil,Vortex,Glacier
+654,Abyssal Eye,Sigil,Vortex,Ember
+655,Abyssal Eye,Sigil,Vortex,Orchid
+656,Abyssal Eye,Sigil,Vortex,Jade
+657,Abyssal Eye,Double helix,Spin,Glacier
+658,Abyssal Eye,Double helix,Spin,Ember
+659,Abyssal Eye,Double helix,Spin,Orchid
+660,Abyssal Eye,Double helix,Spin,Jade
+661,Abyssal Eye,Double helix,Heartbeat,Glacier
+662,Abyssal Eye,Double helix,Heartbeat,Ember
+663,Abyssal Eye,Double helix,Heartbeat,Orchid
+664,Abyssal Eye,Double helix,Heartbeat,Jade
+665,Abyssal Eye,Double helix,Pendulum,Glacier
+666,Abyssal Eye,Double helix,Pendulum,Ember
+667,Abyssal Eye,Double helix,Pendulum,Orchid
+668,Abyssal Eye,Double helix,Pendulum,Jade
+669,Abyssal Eye,Double helix,Vortex,Glacier
+670,Abyssal Eye,Double helix,Vortex,Ember
+671,Abyssal Eye,Double helix,Vortex,Orchid
+672,Abyssal Eye,Double helix,Vortex,Jade
+673,Abyssal Eye,Shards,Spin,Glacier
+674,Abyssal Eye,Shards,Spin,Ember
+675,Abyssal Eye,Shards,Spin,Orchid
+676,Abyssal Eye,Shards,Spin,Jade
+677,Abyssal Eye,Shards,Heartbeat,Glacier
+678,Abyssal Eye,Shards,Heartbeat,Ember
+679,Abyssal Eye,Shards,Heartbeat,Orchid
+680,Abyssal Eye,Shards,Heartbeat,Jade
+681,Abyssal Eye,Shards,Pendulum,Glacier
+682,Abyssal Eye,Shards,Pendulum,Ember
+683,Abyssal Eye,Shards,Pendulum,Orchid
+684,Abyssal Eye,Shards,Pendulum,Jade
+685,Abyssal Eye,Shards,Vortex,Glacier
+686,Abyssal Eye,Shards,Vortex,Ember
+687,Abyssal Eye,Shards,Vortex,Orchid
+688,Abyssal Eye,Shards,Vortex,Jade
+689,Abyssal Eye,Lotus,Spin,Glacier
+690,Abyssal Eye,Lotus,Spin,Ember
+691,Abyssal Eye,Lotus,Spin,Orchid
+692,Abyssal Eye,Lotus,Spin,Jade
+693,Abyssal Eye,Lotus,Heartbeat,Glacier
+694,Abyssal Eye,Lotus,Heartbeat,Ember
+695,Abyssal Eye,Lotus,Heartbeat,Orchid
+696,Abyssal Eye,Lotus,Heartbeat,Jade
+697,Abyssal Eye,Lotus,Pendulum,Glacier
+698,Abyssal Eye,Lotus,Pendulum,Ember
+699,Abyssal Eye,Lotus,Pendulum,Orchid
+700,Abyssal Eye,Lotus,Pendulum,Jade
+701,Abyssal Eye,Lotus,Vortex,Glacier
+702,Abyssal Eye,Lotus,Vortex,Ember
+703,Abyssal Eye,Lotus,Vortex,Orchid
+704,Abyssal Eye,Lotus,Vortex,Jade
+705,Abyssal Eye,Talons,Spin,Glacier
+706,Abyssal Eye,Talons,Spin,Ember
+707,Abyssal Eye,Talons,Spin,Orchid
+708,Abyssal Eye,Talons,Spin,Jade
+709,Abyssal Eye,Talons,Heartbeat,Glacier
+710,Abyssal Eye,Talons,Heartbeat,Ember
+711,Abyssal Eye,Talons,Heartbeat,Orchid
+712,Abyssal Eye,Talons,Heartbeat,Jade
+713,Abyssal Eye,Talons,Pendulum,Glacier
+714,Abyssal Eye,Talons,Pendulum,Ember
+715,Abyssal Eye,Talons,Pendulum,Orchid
+716,Abyssal Eye,Talons,Pendulum,Jade
+717,Abyssal Eye,Talons,Vortex,Glacier
+718,Abyssal Eye,Talons,Vortex,Ember
+719,Abyssal Eye,Talons,Vortex,Orchid
+720,Abyssal Eye,Talons,Vortex,Jade
+721,Live Wire,Sigil,Spin,Glacier
+722,Live Wire,Sigil,Spin,Ember
+723,Live Wire,Sigil,Spin,Orchid
+724,Live Wire,Sigil,Spin,Jade
+725,Live Wire,Sigil,Heartbeat,Glacier
+726,Live Wire,Sigil,Heartbeat,Ember
+727,Live Wire,Sigil,Heartbeat,Orchid
+728,Live Wire,Sigil,Heartbeat,Jade
+729,Live Wire,Sigil,Pendulum,Glacier
+730,Live Wire,Sigil,Pendulum,Ember
+731,Live Wire,Sigil,Pendulum,Orchid
+732,Live Wire,Sigil,Pendulum,Jade
+733,Live Wire,Sigil,Vortex,Glacier
+734,Live Wire,Sigil,Vortex,Ember
+735,Live Wire,Sigil,Vortex,Orchid
+736,Live Wire,Sigil,Vortex,Jade
+737,Live Wire,Double helix,Spin,Glacier
+738,Live Wire,Double helix,Spin,Ember
+739,Live Wire,Double helix,Spin,Orchid
+740,Live Wire,Double helix,Spin,Jade
+741,Live Wire,Double helix,Heartbeat,Glacier
+742,Live Wire,Double helix,Heartbeat,Ember
+743,Live Wire,Double helix,Heartbeat,Orchid
+744,Live Wire,Double helix,Heartbeat,Jade
+745,Live Wire,Double helix,Pendulum,Glacier
+746,Live Wire,Double helix,Pendulum,Ember
+747,Live Wire,Double helix,Pendulum,Orchid
+748,Live Wire,Double helix,Pendulum,Jade
+749,Live Wire,Double helix,Vortex,Glacier
+750,Live Wire,Double helix,Vortex,Ember
+751,Live Wire,Double helix,Vortex,Orchid
+752,Live Wire,Double helix,Vortex,Jade
+753,Live Wire,Shards,Spin,Glacier
+754,Live Wire,Shards,Spin,Ember
+755,Live Wire,Shards,Spin,Orchid
+756,Live Wire,Shards,Spin,Jade
+757,Live Wire,Shards,Heartbeat,Glacier
+758,Live Wire,Shards,Heartbeat,Ember
+759,Live Wire,Shards,Heartbeat,Orchid
+760,Live Wire,Shards,Heartbeat,Jade
+761,Live Wire,Shards,Pendulum,Glacier
+762,Live Wire,Shards,Pendulum,Ember
+763,Live Wire,Shards,Pendulum,Orchid
+764,Live Wire,Shards,Pendulum,Jade
+765,Live Wire,Shards,Vortex,Glacier
+766,Live Wire,Shards,Vortex,Ember
+767,Live Wire,Shards,Vortex,Orchid
+768,Live Wire,Shards,Vortex,Jade
+769,Live Wire,Lotus,Spin,Glacier
+770,Live Wire,Lotus,Spin,Ember
+771,Live Wire,Lotus,Spin,Orchid
+772,Live Wire,Lotus,Spin,Jade
+773,Live Wire,Lotus,Heartbeat,Glacier
+774,Live Wire,Lotus,Heartbeat,Ember
+775,Live Wire,Lotus,Heartbeat,Orchid
+776,Live Wire,Lotus,Heartbeat,Jade
+777,Live Wire,Lotus,Pendulum,Glacier
+778,Live Wire,Lotus,Pendulum,Ember
+779,Live Wire,Lotus,Pendulum,Orchid
+780,Live Wire,Lotus,Pendulum,Jade
+781,Live Wire,Lotus,Vortex,Glacier
+782,Live Wire,Lotus,Vortex,Ember
+783,Live Wire,Lotus,Vortex,Orchid
+784,Live Wire,Lotus,Vortex,Jade
+785,Live Wire,Talons,Spin,Glacier
+786,Live Wire,Talons,Spin,Ember
+787,Live Wire,Talons,Spin,Orchid
+788,Live Wire,Talons,Spin,Jade
+789,Live Wire,Talons,Heartbeat,Glacier
+790,Live Wire,Talons,Heartbeat,Ember
+791,Live Wire,Talons,Heartbeat,Orchid
+792,Live Wire,Talons,Heartbeat,Jade
+793,Live Wire,Talons,Pendulum,Glacier
+794,Live Wire,Talons,Pendulum,Ember
+795,Live Wire,Talons,Pendulum,Orchid
+796,Live Wire,Talons,Pendulum,Jade
+797,Live Wire,Talons,Vortex,Glacier
+798,Live Wire,Talons,Vortex,Ember
+799,Live Wire,Talons,Vortex,Orchid
+800,Live Wire,Talons,Vortex,Jade
+801,Venom Skull,Sigil,Spin,Glacier
+802,Venom Skull,Sigil,Spin,Ember
+803,Venom Skull,Sigil,Spin,Orchid
+804,Venom Skull,Sigil,Spin,Jade
+805,Venom Skull,Sigil,Heartbeat,Glacier
+806,Venom Skull,Sigil,Heartbeat,Ember
+807,Venom Skull,Sigil,Heartbeat,Orchid
+808,Venom Skull,Sigil,Heartbeat,Jade
+809,Venom Skull,Sigil,Pendulum,Glacier
+810,Venom Skull,Sigil,Pendulum,Ember
+811,Venom Skull,Sigil,Pendulum,Orchid
+812,Venom Skull,Sigil,Pendulum,Jade
+813,Venom Skull,Sigil,Vortex,Glacier
+814,Venom Skull,Sigil,Vortex,Ember
+815,Venom Skull,Sigil,Vortex,Orchid
+816,Venom Skull,Sigil,Vortex,Jade
+817,Venom Skull,Double helix,Spin,Glacier
+818,Venom Skull,Double helix,Spin,Ember
+819,Venom Skull,Double helix,Spin,Orchid
+820,Venom Skull,Double helix,Spin,Jade
+821,Venom Skull,Double helix,Heartbeat,Glacier
+822,Venom Skull,Double helix,Heartbeat,Ember
+823,Venom Skull,Double helix,Heartbeat,Orchid
+824,Venom Skull,Double helix,Heartbeat,Jade
+825,Venom Skull,Double helix,Pendulum,Glacier
+826,Venom Skull,Double helix,Pendulum,Ember
+827,Venom Skull,Double helix,Pendulum,Orchid
+828,Venom Skull,Double helix,Pendulum,Jade
+829,Venom Skull,Double helix,Vortex,Glacier
+830,Venom Skull,Double helix,Vortex,Ember
+831,Venom Skull,Double helix,Vortex,Orchid
+832,Venom Skull,Double helix,Vortex,Jade
+833,Venom Skull,Shards,Spin,Glacier
+834,Venom Skull,Shards,Spin,Ember
+835,Venom Skull,Shards,Spin,Orchid
+836,Venom Skull,Shards,Spin,Jade
+837,Venom Skull,Shards,Heartbeat,Glacier
+838,Venom Skull,Shards,Heartbeat,Ember
+839,Venom Skull,Shards,Heartbeat,Orchid
+840,Venom Skull,Shards,Heartbeat,Jade
+841,Venom Skull,Shards,Pendulum,Glacier
+842,Venom Skull,Shards,Pendulum,Ember
+843,Venom Skull,Shards,Pendulum,Orchid
+844,Venom Skull,Shards,Pendulum,Jade
+845,Venom Skull,Shards,Vortex,Glacier
+846,Venom Skull,Shards,Vortex,Ember
+847,Venom Skull,Shards,Vortex,Orchid
+848,Venom Skull,Shards,Vortex,Jade
+849,Venom Skull,Lotus,Spin,Glacier
+850,Venom Skull,Lotus,Spin,Ember
+851,Venom Skull,Lotus,Spin,Orchid
+852,Venom Skull,Lotus,Spin,Jade
+853,Venom Skull,Lotus,Heartbeat,Glacier
+854,Venom Skull,Lotus,Heartbeat,Ember
+855,Venom Skull,Lotus,Heartbeat,Orchid
+856,Venom Skull,Lotus,Heartbeat,Jade
+857,Venom Skull,Lotus,Pendulum,Glacier
+858,Venom Skull,Lotus,Pendulum,Ember
+859,Venom Skull,Lotus,Pendulum,Orchid
+860,Venom Skull,Lotus,Pendulum,Jade
+861,Venom Skull,Lotus,Vortex,Glacier
+862,Venom Skull,Lotus,Vortex,Ember
+863,Venom Skull,Lotus,Vortex,Orchid
+864,Venom Skull,Lotus,Vortex,Jade
+865,Venom Skull,Talons,Spin,Glacier
+866,Venom Skull,Talons,Spin,Ember
+867,Venom Skull,Talons,Spin,Orchid
+868,Venom Skull,Talons,Spin,Jade
+869,Venom Skull,Talons,Heartbeat,Glacier
+870,Venom Skull,Talons,Heartbeat,Ember
+871,Venom Skull,Talons,Heartbeat,Orchid
+872,Venom Skull,Talons,Heartbeat,Jade
+873,Venom Skull,Talons,Pendulum,Glacier
+874,Venom Skull,Talons,Pendulum,Ember
+875,Venom Skull,Talons,Pendulum,Orchid
+876,Venom Skull,Talons,Pendulum,Jade
+877,Venom Skull,Talons,Vortex,Glacier
+878,Venom Skull,Talons,Vortex,Ember
+879,Venom Skull,Talons,Vortex,Orchid
+880,Venom Skull,Talons,Vortex,Jade
+881,Wishing Star,Sigil,Spin,Glacier
+882,Wishing Star,Sigil,Spin,Ember
+883,Wishing Star,Sigil,Spin,Orchid
+884,Wishing Star,Sigil,Spin,Jade
+885,Wishing Star,Sigil,Heartbeat,Glacier
+886,Wishing Star,Sigil,Heartbeat,Ember
+887,Wishing Star,Sigil,Heartbeat,Orchid
+888,Wishing Star,Sigil,Heartbeat,Jade
+889,Wishing Star,Sigil,Pendulum,Glacier
+890,Wishing Star,Sigil,Pendulum,Ember
+891,Wishing Star,Sigil,Pendulum,Orchid
+892,Wishing Star,Sigil,Pendulum,Jade
+893,Wishing Star,Sigil,Vortex,Glacier
+894,Wishing Star,Sigil,Vortex,Ember
+895,Wishing Star,Sigil,Vortex,Orchid
+896,Wishing Star,Sigil,Vortex,Jade
+897,Wishing Star,Double helix,Spin,Glacier
+898,Wishing Star,Double helix,Spin,Ember
+899,Wishing Star,Double helix,Spin,Orchid
+900,Wishing Star,Double helix,Spin,Jade
+901,Wishing Star,Double helix,Heartbeat,Glacier
+902,Wishing Star,Double helix,Heartbeat,Ember
+903,Wishing Star,Double helix,Heartbeat,Orchid
+904,Wishing Star,Double helix,Heartbeat,Jade
+905,Wishing Star,Double helix,Pendulum,Glacier
+906,Wishing Star,Double helix,Pendulum,Ember
+907,Wishing Star,Double helix,Pendulum,Orchid
+908,Wishing Star,Double helix,Pendulum,Jade
+909,Wishing Star,Double helix,Vortex,Glacier
+910,Wishing Star,Double helix,Vortex,Ember
+911,Wishing Star,Double helix,Vortex,Orchid
+912,Wishing Star,Double helix,Vortex,Jade
+913,Wishing Star,Shards,Spin,Glacier
+914,Wishing Star,Shards,Spin,Ember
+915,Wishing Star,Shards,Spin,Orchid
+916,Wishing Star,Shards,Spin,Jade
+917,Wishing Star,Shards,Heartbeat,Glacier
+918,Wishing Star,Shards,Heartbeat,Ember
+919,Wishing Star,Shards,Heartbeat,Orchid
+920,Wishing Star,Shards,Heartbeat,Jade
+921,Wishing Star,Shards,Pendulum,Glacier
+922,Wishing Star,Shards,Pendulum,Ember
+923,Wishing Star,Shards,Pendulum,Orchid
+924,Wishing Star,Shards,Pendulum,Jade
+925,Wishing Star,Shards,Vortex,Glacier
+926,Wishing Star,Shards,Vortex,Ember
+927,Wishing Star,Shards,Vortex,Orchid
+928,Wishing Star,Shards,Vortex,Jade
+929,Wishing Star,Lotus,Spin,Glacier
+930,Wishing Star,Lotus,Spin,Ember
+931,Wishing Star,Lotus,Spin,Orchid
+932,Wishing Star,Lotus,Spin,Jade
+933,Wishing Star,Lotus,Heartbeat,Glacier
+934,Wishing Star,Lotus,Heartbeat,Ember
+935,Wishing Star,Lotus,Heartbeat,Orchid
+936,Wishing Star,Lotus,Heartbeat,Jade
+937,Wishing Star,Lotus,Pendulum,Glacier
+938,Wishing Star,Lotus,Pendulum,Ember
+939,Wishing Star,Lotus,Pendulum,Orchid
+940,Wishing Star,Lotus,Pendulum,Jade
+941,Wishing Star,Lotus,Vortex,Glacier
+942,Wishing Star,Lotus,Vortex,Ember
+943,Wishing Star,Lotus,Vortex,Orchid
+944,Wishing Star,Lotus,Vortex,Jade
+945,Wishing Star,Talons,Spin,Glacier
+946,Wishing Star,Talons,Spin,Ember
+947,Wishing Star,Talons,Spin,Orchid
+948,Wishing Star,Talons,Spin,Jade
+949,Wishing Star,Talons,Heartbeat,Glacier
+950,Wishing Star,Talons,Heartbeat,Ember
+951,Wishing Star,Talons,Heartbeat,Orchid
+952,Wishing Star,Talons,Heartbeat,Jade
+953,Wishing Star,Talons,Pendulum,Glacier
+954,Wishing Star,Talons,Pendulum,Ember
+955,Wishing Star,Talons,Pendulum,Orchid
+956,Wishing Star,Talons,Pendulum,Jade
+957,Wishing Star,Talons,Vortex,Glacier
+958,Wishing Star,Talons,Vortex,Ember
+959,Wishing Star,Talons,Vortex,Orchid
+960,Wishing Star,Talons,Vortex,Jade
+961,Ashfall,Sigil,Spin,Glacier
+962,Ashfall,Sigil,Spin,Ember
+963,Ashfall,Sigil,Spin,Orchid
+964,Ashfall,Sigil,Spin,Jade
+965,Ashfall,Sigil,Heartbeat,Glacier
+966,Ashfall,Sigil,Heartbeat,Ember
+967,Ashfall,Sigil,Heartbeat,Orchid
+968,Ashfall,Sigil,Heartbeat,Jade
+969,Ashfall,Sigil,Pendulum,Glacier
+970,Ashfall,Sigil,Pendulum,Ember
+971,Ashfall,Sigil,Pendulum,Orchid
+972,Ashfall,Sigil,Pendulum,Jade
+973,Ashfall,Sigil,Vortex,Glacier
+974,Ashfall,Sigil,Vortex,Ember
+975,Ashfall,Sigil,Vortex,Orchid
+976,Ashfall,Sigil,Vortex,Jade
+977,Ashfall,Double helix,Spin,Glacier
+978,Ashfall,Double helix,Spin,Ember
+979,Ashfall,Double helix,Spin,Orchid
+980,Ashfall,Double helix,Spin,Jade
+981,Ashfall,Double helix,Heartbeat,Glacier
+982,Ashfall,Double helix,Heartbeat,Ember
+983,Ashfall,Double helix,Heartbeat,Orchid
+984,Ashfall,Double helix,Heartbeat,Jade
+985,Ashfall,Double helix,Pendulum,Glacier
+986,Ashfall,Double helix,Pendulum,Ember
+987,Ashfall,Double helix,Pendulum,Orchid
+988,Ashfall,Double helix,Pendulum,Jade
+989,Ashfall,Double helix,Vortex,Glacier
+990,Ashfall,Double helix,Vortex,Ember
+991,Ashfall,Double helix,Vortex,Orchid
+992,Ashfall,Double helix,Vortex,Jade
+993,Ashfall,Shards,Spin,Glacier
+994,Ashfall,Shards,Spin,Ember
+995,Ashfall,Shards,Spin,Orchid
+996,Ashfall,Shards,Spin,Jade
+997,Ashfall,Shards,Heartbeat,Glacier
+998,Ashfall,Shards,Heartbeat,Ember
+999,Ashfall,Shards,Heartbeat,Orchid
+1000,Ashfall,Shards,Heartbeat,Jade
+1001,Ashfall,Shards,Pendulum,Glacier
+1002,Ashfall,Shards,Pendulum,Ember
+1003,Ashfall,Shards,Pendulum,Orchid
+1004,Ashfall,Shards,Pendulum,Jade
+1005,Ashfall,Shards,Vortex,Glacier
+1006,Ashfall,Shards,Vortex,Ember
+1007,Ashfall,Shards,Vortex,Orchid
+1008,Ashfall,Shards,Vortex,Jade
+1009,Ashfall,Lotus,Spin,Glacier
+1010,Ashfall,Lotus,Spin,Ember
+1011,Ashfall,Lotus,Spin,Orchid
+1012,Ashfall,Lotus,Spin,Jade
+1013,Ashfall,Lotus,Heartbeat,Glacier
+1014,Ashfall,Lotus,Heartbeat,Ember
+1015,Ashfall,Lotus,Heartbeat,Orchid
+1016,Ashfall,Lotus,Heartbeat,Jade
+1017,Ashfall,Lotus,Pendulum,Glacier
+1018,Ashfall,Lotus,Pendulum,Ember
+1019,Ashfall,Lotus,Pendulum,Orchid
+1020,Ashfall,Lotus,Pendulum,Jade
+1021,Ashfall,Lotus,Vortex,Glacier
+1022,Ashfall,Lotus,Vortex,Ember
+1023,Ashfall,Lotus,Vortex,Orchid
+1024,Ashfall,Lotus,Vortex,Jade
+1025,Ashfall,Talons,Spin,Glacier
+1026,Ashfall,Talons,Spin,Ember
+1027,Ashfall,Talons,Spin,Orchid
+1028,Ashfall,Talons,Spin,Jade
+1029,Ashfall,Talons,Heartbeat,Glacier
+1030,Ashfall,Talons,Heartbeat,Ember
+1031,Ashfall,Talons,Heartbeat,Orchid
+1032,Ashfall,Talons,Heartbeat,Jade
+1033,Ashfall,Talons,Pendulum,Glacier
+1034,Ashfall,Talons,Pendulum,Ember
+1035,Ashfall,Talons,Pendulum,Orchid
+1036,Ashfall,Talons,Pendulum,Jade
+1037,Ashfall,Talons,Vortex,Glacier
+1038,Ashfall,Talons,Vortex,Ember
+1039,Ashfall,Talons,Vortex,Orchid
+1040,Ashfall,Talons,Vortex,Jade
+1041,Stormglass,Sigil,Spin,Glacier
+1042,Stormglass,Sigil,Spin,Ember
+1043,Stormglass,Sigil,Spin,Orchid
+1044,Stormglass,Sigil,Spin,Jade
+1045,Stormglass,Sigil,Heartbeat,Glacier
+1046,Stormglass,Sigil,Heartbeat,Ember
+1047,Stormglass,Sigil,Heartbeat,Orchid
+1048,Stormglass,Sigil,Heartbeat,Jade
+1049,Stormglass,Sigil,Pendulum,Glacier
+1050,Stormglass,Sigil,Pendulum,Ember
+1051,Stormglass,Sigil,Pendulum,Orchid
+1052,Stormglass,Sigil,Pendulum,Jade
+1053,Stormglass,Sigil,Vortex,Glacier
+1054,Stormglass,Sigil,Vortex,Ember
+1055,Stormglass,Sigil,Vortex,Orchid
+1056,Stormglass,Sigil,Vortex,Jade
+1057,Stormglass,Double helix,Spin,Glacier
+1058,Stormglass,Double helix,Spin,Ember
+1059,Stormglass,Double helix,Spin,Orchid
+1060,Stormglass,Double helix,Spin,Jade
+1061,Stormglass,Double helix,Heartbeat,Glacier
+1062,Stormglass,Double helix,Heartbeat,Ember
+1063,Stormglass,Double helix,Heartbeat,Orchid
+1064,Stormglass,Double helix,Heartbeat,Jade
+1065,Stormglass,Double helix,Pendulum,Glacier
+1066,Stormglass,Double helix,Pendulum,Ember
+1067,Stormglass,Double helix,Pendulum,Orchid
+1068,Stormglass,Double helix,Pendulum,Jade
+1069,Stormglass,Double helix,Vortex,Glacier
+1070,Stormglass,Double helix,Vortex,Ember
+1071,Stormglass,Double helix,Vortex,Orchid
+1072,Stormglass,Double helix,Vortex,Jade
+1073,Stormglass,Shards,Spin,Glacier
+1074,Stormglass,Shards,Spin,Ember
+1075,Stormglass,Shards,Spin,Orchid
+1076,Stormglass,Shards,Spin,Jade
+1077,Stormglass,Shards,Heartbeat,Glacier
+1078,Stormglass,Shards,Heartbeat,Ember
+1079,Stormglass,Shards,Heartbeat,Orchid
+1080,Stormglass,Shards,Heartbeat,Jade
+1081,Stormglass,Shards,Pendulum,Glacier
+1082,Stormglass,Shards,Pendulum,Ember
+1083,Stormglass,Shards,Pendulum,Orchid
+1084,Stormglass,Shards,Pendulum,Jade
+1085,Stormglass,Shards,Vortex,Glacier
+1086,Stormglass,Shards,Vortex,Ember
+1087,Stormglass,Shards,Vortex,Orchid
+1088,Stormglass,Shards,Vortex,Jade
+1089,Stormglass,Lotus,Spin,Glacier
+1090,Stormglass,Lotus,Spin,Ember
+1091,Stormglass,Lotus,Spin,Orchid
+1092,Stormglass,Lotus,Spin,Jade
+1093,Stormglass,Lotus,Heartbeat,Glacier
+1094,Stormglass,Lotus,Heartbeat,Ember
+1095,Stormglass,Lotus,Heartbeat,Orchid
+1096,Stormglass,Lotus,Heartbeat,Jade
+1097,Stormglass,Lotus,Pendulum,Glacier
+1098,Stormglass,Lotus,Pendulum,Ember
+1099,Stormglass,Lotus,Pendulum,Orchid
+1100,Stormglass,Lotus,Pendulum,Jade
+1101,Stormglass,Lotus,Vortex,Glacier
+1102,Stormglass,Lotus,Vortex,Ember
+1103,Stormglass,Lotus,Vortex,Orchid
+1104,Stormglass,Lotus,Vortex,Jade
+1105,Stormglass,Talons,Spin,Glacier
+1106,Stormglass,Talons,Spin,Ember
+1107,Stormglass,Talons,Spin,Orchid
+1108,Stormglass,Talons,Spin,Jade
+1109,Stormglass,Talons,Heartbeat,Glacier
+1110,Stormglass,Talons,Heartbeat,Ember
+1111,Stormglass,Talons,Heartbeat,Orchid
+1112,Stormglass,Talons,Heartbeat,Jade
+1113,Stormglass,Talons,Pendulum,Glacier
+1114,Stormglass,Talons,Pendulum,Ember
+1115,Stormglass,Talons,Pendulum,Orchid
+1116,Stormglass,Talons,Pendulum,Jade
+1117,Stormglass,Talons,Vortex,Glacier
+1118,Stormglass,Talons,Vortex,Ember
+1119,Stormglass,Talons,Vortex,Orchid
+1120,Stormglass,Talons,Vortex,Jade
+1121,Black Sun,Sigil,Spin,Glacier
+1122,Black Sun,Sigil,Spin,Ember
+1123,Black Sun,Sigil,Spin,Orchid
+1124,Black Sun,Sigil,Spin,Jade
+1125,Black Sun,Sigil,Heartbeat,Glacier
+1126,Black Sun,Sigil,Heartbeat,Ember
+1127,Black Sun,Sigil,Heartbeat,Orchid
+1128,Black Sun,Sigil,Heartbeat,Jade
+1129,Black Sun,Sigil,Pendulum,Glacier
+1130,Black Sun,Sigil,Pendulum,Ember
+1131,Black Sun,Sigil,Pendulum,Orchid
+1132,Black Sun,Sigil,Pendulum,Jade
+1133,Black Sun,Sigil,Vortex,Glacier
+1134,Black Sun,Sigil,Vortex,Ember
+1135,Black Sun,Sigil,Vortex,Orchid
+1136,Black Sun,Sigil,Vortex,Jade
+1137,Black Sun,Double helix,Spin,Glacier
+1138,Black Sun,Double helix,Spin,Ember
+1139,Black Sun,Double helix,Spin,Orchid
+1140,Black Sun,Double helix,Spin,Jade
+1141,Black Sun,Double helix,Heartbeat,Glacier
+1142,Black Sun,Double helix,Heartbeat,Ember
+1143,Black Sun,Double helix,Heartbeat,Orchid
+1144,Black Sun,Double helix,Heartbeat,Jade
+1145,Black Sun,Double helix,Pendulum,Glacier
+1146,Black Sun,Double helix,Pendulum,Ember
+1147,Black Sun,Double helix,Pendulum,Orchid
+1148,Black Sun,Double helix,Pendulum,Jade
+1149,Black Sun,Double helix,Vortex,Glacier
+1150,Black Sun,Double helix,Vortex,Ember
+1151,Black Sun,Double helix,Vortex,Orchid
+1152,Black Sun,Double helix,Vortex,Jade
+1153,Black Sun,Shards,Spin,Glacier
+1154,Black Sun,Shards,Spin,Ember
+1155,Black Sun,Shards,Spin,Orchid
+1156,Black Sun,Shards,Spin,Jade
+1157,Black Sun,Shards,Heartbeat,Glacier
+1158,Black Sun,Shards,Heartbeat,Ember
+1159,Black Sun,Shards,Heartbeat,Orchid
+1160,Black Sun,Shards,Heartbeat,Jade
+1161,Black Sun,Shards,Pendulum,Glacier
+1162,Black Sun,Shards,Pendulum,Ember
+1163,Black Sun,Shards,Pendulum,Orchid
+1164,Black Sun,Shards,Pendulum,Jade
+1165,Black Sun,Shards,Vortex,Glacier
+1166,Black Sun,Shards,Vortex,Ember
+1167,Black Sun,Shards,Vortex,Orchid
+1168,Black Sun,Shards,Vortex,Jade
+1169,Black Sun,Lotus,Spin,Glacier
+1170,Black Sun,Lotus,Spin,Ember
+1171,Black Sun,Lotus,Spin,Orchid
+1172,Black Sun,Lotus,Spin,Jade
+1173,Black Sun,Lotus,Heartbeat,Glacier
+1174,Black Sun,Lotus,Heartbeat,Ember
+1175,Black Sun,Lotus,Heartbeat,Orchid
+1176,Black Sun,Lotus,Heartbeat,Jade
+1177,Black Sun,Lotus,Pendulum,Glacier
+1178,Black Sun,Lotus,Pendulum,Ember
+1179,Black Sun,Lotus,Pendulum,Orchid
+1180,Black Sun,Lotus,Pendulum,Jade
+1181,Black Sun,Lotus,Vortex,Glacier
+1182,Black Sun,Lotus,Vortex,Ember
+1183,Black Sun,Lotus,Vortex,Orchid
+1184,Black Sun,Lotus,Vortex,Jade
+1185,Black Sun,Talons,Spin,Glacier
+1186,Black Sun,Talons,Spin,Ember
+1187,Black Sun,Talons,Spin,Orchid
+1188,Black Sun,Talons,Spin,Jade
+1189,Black Sun,Talons,Heartbeat,Glacier
+1190,Black Sun,Talons,Heartbeat,Ember
+1191,Black Sun,Talons,Heartbeat,Orchid
+1192,Black Sun,Talons,Heartbeat,Jade
+1193,Black Sun,Talons,Pendulum,Glacier
+1194,Black Sun,Talons,Pendulum,Ember
+1195,Black Sun,Talons,Pendulum,Orchid
+1196,Black Sun,Talons,Pendulum,Jade
+1197,Black Sun,Talons,Vortex,Glacier
+1198,Black Sun,Talons,Vortex,Ember
+1199,Black Sun,Talons,Vortex,Orchid
+1200,Black Sun,Talons,Vortex,Jade

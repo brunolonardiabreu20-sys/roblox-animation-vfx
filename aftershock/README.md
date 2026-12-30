@@ -1,6 +1,10 @@
 # Aftershock
 
-Four original Roblox effects, built one at a time after each group of 25 video studies. Press **Play** in [Aftershock.rbxlx](Aftershock.rbxlx) to start the sequence, or [watch the 18-second Studio recording](media/demo.mp4). The impacts include brief flashes.
+**[Reuse effects in a game](REUSE.md)** · [Blender and Studio challenges](trials/README.md) · [All 1,200 preset IDs](presets.csv)
+
+**[Atlas · 15 more effects and 1,200 presets](ATLAS.md)** is built into this same place. Press Play and open **Effects** to browse the sheet. Select **Originals** for the four challenges below.
+
+We built one original effect after each group of 25 video studies. Press **Play** in [Aftershock.rbxlx](Aftershock.rbxlx), open **Effects → Originals** to select one, or [watch the 18-second Studio recording](media/demo.mp4). The impacts include brief flashes.
 
 | 025 · Faultline | 050 · Undertow |
 | --- | --- |
@@ -20,7 +24,7 @@ The stage appears on the client during Play. The empty Edit view is expected. Th
 | Space / R | Pause and resume / switch between 1× and ¼× speed |
 | V | Front, side, high or orbit camera |
 | P | Pause on this effect’s featured frame |
-| L | Cycle through all four or repeat this one |
+| L | Cycle through the current collection or repeat one effect |
 | D / H | Toggle Full and Lite / hide or show the controls |
 
 For precise comparisons, run these lines one at a time in Studio’s **client** Command Bar during Play. The third effect receives the ball at 1.61 seconds. Compare 1.54, 1.61 and 1.84 to see the change of direction.
@@ -108,7 +112,7 @@ Call `cancel()` early when the ability is interrupted. The cast is cosmetic and 
 
 ## Build and verification
 
-Run `pwsh -NoProfile -File aftershock/build.ps1` at the repository root to regenerate the place. The build embeds the existing Ink module and the eight scripts in [src](src). No asset uploads or plugins are required for the example.
+Run `pwsh -NoProfile -File aftershock/build.ps1` at the repository root to regenerate the Atlas place. The build embeds the shared Ink module and 16 scripts in [src](src). [Trials](trials/README.md) uses that place as its base.
 
 In Play, run `print(require(game.ReplicatedStorage.Tests)())` on the client. [The test module](src/Tests.luau) checks all four effects in both tiers at 0.1 s intervals, then checks the featured frame, rewind, emitter speed, static layout, contact samples, duplicate destruction and cleanup. The counts below measure instances in one effect, excluding its folder and the arena. The first column includes inactive parts waiting to enter. The second counts children and descendants attached at the featured time.
 
@@ -119,4 +123,4 @@ In Play, run `print(require(game.ReplicatedStorage.Tests)())` on the client. [Th
 | Parallax | 1,826 / 1,394 | 1,613 / 1,193 |
 | Daybreak | 4,272 / 1,756 | 3,792 / 1,668 |
 
-All eight cases passed in Studio. We checked the desktop sequence, paused views and iPhone 13 landscape emulation. The nine embedded scripts matched the tested sources after line endings and trailing whitespace were normalized. The recording shows the front camera before the final side-camera clearance adjustment. Physical phone performance, touch input, simultaneous player casts and multiplayer behavior remain untested.
+All eight original cases passed in Studio. We checked the desktop sequence, paused views and iPhone 13 landscape emulation. The recording shows the front camera before the final side-camera clearance adjustment. Physical phone performance, touch input, simultaneous player casts and multiplayer behavior remain untested. See [Atlas checks](ATLAS.md#studio-checks) for the expanded catalog.

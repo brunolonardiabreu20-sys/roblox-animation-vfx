@@ -1,0 +1,857 @@
+{
+  "blender": "5.2.2 LTS",
+  "tolerance": 0.003,
+  "frame_index": "Blender 1\u2013121",
+  "scenes": [
+    {
+      "index": 1,
+      "ok": true,
+      "file": "01-Thunder-Step.blend",
+      "blend_sha256": "3ce9b0b27f3a48ce429680812aae9951676d8bfb2f9f2c914b835059bd823429",
+      "cache_sha256": "2fb875bfb5888489091b8d7fa7cf8e7a7ae6782adbaf1d08dc56984332359c4b",
+      "full_tracks": 331,
+      "lite_tracks": 212,
+      "packed_keys": 19061,
+      "first_key_interpolation_by_curve": {
+        "transform": {
+          "LINEAR": 3310
+        },
+        "visibility": {
+          "CONSTANT": 662
+        }
+      },
+      "frames": 121,
+      "active_frames": [
+        1,
+        121
+      ],
+      "visibility_samples": 40051,
+      "transform_samples": 29589,
+      "interpolated_samples": 10528,
+      "max_error": {
+        "location": 0.0006252288818355822,
+        "scale": 0.0006243681907653897,
+        "normalized_quaternion": 1.8145501119226637e-05
+      },
+      "markers": {
+        "Start": {
+          "frame": 1,
+          "full": 137,
+          "lite": 105
+        },
+        "Hero": {
+          "frame": 63,
+          "full": 276,
+          "lite": 179
+        },
+        "Beat 1": {
+          "frame": 16,
+          "full": 210,
+          "lite": 156
+        },
+        "Beat 2": {
+          "frame": 30,
+          "full": 313,
+          "lite": 212
+        },
+        "Beat 3": {
+          "frame": 44,
+          "full": 313,
+          "lite": 212
+        },
+        "Beat 4": {
+          "frame": 58,
+          "full": 313,
+          "lite": 212
+        },
+        "Beat 5": {
+          "frame": 72,
+          "full": 313,
+          "lite": 212
+        },
+        "Beat 6": {
+          "frame": 86,
+          "full": 313,
+          "lite": 212
+        },
+        "Beat 7": {
+          "frame": 100,
+          "full": 313,
+          "lite": 212
+        }
+      },
+      "failures": 0,
+      "examples": []
+    },
+    {
+      "index": 2,
+      "ok": true,
+      "file": "02-Perfect-Dodge.blend",
+      "blend_sha256": "d07c283155379fb7f6deae462d2897dfa724b63319a39bf52720efde8679bf59",
+      "cache_sha256": "5222dd59cf99d913e18f38f0715340c5e601dd31991cc553f80759bfcb8b5a37",
+      "full_tracks": 323,
+      "lite_tracks": 248,
+      "packed_keys": 10314,
+      "first_key_interpolation_by_curve": {
+        "transform": {
+          "LINEAR": 3230
+        },
+        "visibility": {
+          "CONSTANT": 646
+        }
+      },
+      "frames": 121,
+      "active_frames": [
+        1,
+        121
+      ],
+      "visibility_samples": 39083,
+      "transform_samples": 19118,
+      "interpolated_samples": 8804,
+      "max_error": {
+        "location": 0.0006250381469730115,
+        "scale": 0.0006248521804809726,
+        "normalized_quaternion": 2.0098119759337507e-05
+      },
+      "markers": {
+        "Start": {
+          "frame": 1,
+          "full": 111,
+          "lite": 101
+        },
+        "Hero": {
+          "frame": 51,
+          "full": 262,
+          "lite": 201
+        },
+        "Beat 1": {
+          "frame": 32,
+          "full": 163,
+          "lite": 148
+        },
+        "Beat 2": {
+          "frame": 47,
+          "full": 271,
+          "lite": 201
+        }
+      },
+      "failures": 0,
+      "examples": []
+    },
+    {
+      "index": 3,
+      "ok": true,
+      "file": "03-Molten-Cut.blend",
+      "blend_sha256": "f6dc0f92bdbaa549a0f38cfaad4cd671c5ae12ebb6063afd56bd15937138eec1",
+      "cache_sha256": "7c98d231b7853585203cfde2797f9c2f9acd540355ec76e4c09bb655316c4fa9",
+      "full_tracks": 346,
+      "lite_tracks": 286,
+      "packed_keys": 8871,
+      "first_key_interpolation_by_curve": {
+        "transform": {
+          "LINEAR": 3460
+        },
+        "visibility": {
+          "CONSTANT": 692
+        }
+      },
+      "frames": 121,
+      "active_frames": [
+        1,
+        121
+      ],
+      "visibility_samples": 41866,
+      "transform_samples": 26973,
+      "interpolated_samples": 18102,
+      "max_error": {
+        "location": 0.0006250858306886542,
+        "scale": 0.0006248080730438255,
+        "normalized_quaternion": 1.8772554338186698e-05
+      },
+      "markers": {
+        "Start": {
+          "frame": 1,
+          "full": 124,
+          "lite": 119
+        },
+        "Hero": {
+          "frame": 76,
+          "full": 290,
+          "lite": 243
+        },
+        "Beat 1": {
+          "frame": 25,
+          "full": 158,
+          "lite": 150
+        },
+        "Beat 2": {
+          "frame": 57,
+          "full": 250,
+          "lite": 215
+        },
+        "Beat 3": {
+          "frame": 85,
+          "full": 316,
+          "lite": 260
+        }
+      },
+      "failures": 0,
+      "examples": []
+    },
+    {
+      "index": 4,
+      "ok": true,
+      "file": "04-Frost-Bloom.blend",
+      "blend_sha256": "2d992315def1003628113599729e91b19ee07b40c6ec8fd51385d20ba4835004",
+      "cache_sha256": "7b211766e5d9f83cacbd79bfb0f26e425f618fa3f071dffdccde7415e0547288",
+      "full_tracks": 381,
+      "lite_tracks": 263,
+      "packed_keys": 8781,
+      "first_key_interpolation_by_curve": {
+        "transform": {
+          "LINEAR": 3810
+        },
+        "visibility": {
+          "CONSTANT": 762
+        }
+      },
+      "frames": 121,
+      "active_frames": [
+        1,
+        121
+      ],
+      "visibility_samples": 46101,
+      "transform_samples": 30108,
+      "interpolated_samples": 21327,
+      "max_error": {
+        "location": 0.0006249904632568137,
+        "scale": 0.0006250476837159624,
+        "normalized_quaternion": 2.0444645437156517e-05
+      },
+      "markers": {
+        "Start": {
+          "frame": 1,
+          "full": 110,
+          "lite": 81
+        },
+        "Hero": {
+          "frame": 96,
+          "full": 374,
+          "lite": 260
+        },
+        "Beat 1": {
+          "frame": 28,
+          "full": 115,
+          "lite": 84
+        },
+        "Beat 2": {
+          "frame": 85,
+          "full": 375,
+          "lite": 260
+        }
+      },
+      "failures": 0,
+      "examples": []
+    },
+    {
+      "index": 5,
+      "ok": true,
+      "file": "05-Echo-Punch.blend",
+      "blend_sha256": "284fdc74502e1acca2cbdd2d1cdc1449de511eb097c225512f729f620cde67cf",
+      "cache_sha256": "b68212ea611ca8917d14181713c746cb3093d144df9f410a16a5499c2d64d37d",
+      "full_tracks": 429,
+      "lite_tracks": 274,
+      "packed_keys": 11642,
+      "first_key_interpolation_by_curve": {
+        "transform": {
+          "LINEAR": 4290
+        },
+        "visibility": {
+          "CONSTANT": 858
+        }
+      },
+      "frames": 121,
+      "active_frames": [
+        1,
+        121
+      ],
+      "visibility_samples": 51909,
+      "transform_samples": 15875,
+      "interpolated_samples": 4233,
+      "max_error": {
+        "location": 0.0006249904632569248,
+        "scale": 0.0006249737739563166,
+        "normalized_quaternion": 1.8463860800455034e-05
+      },
+      "markers": {
+        "Start": {
+          "frame": 1,
+          "full": 71,
+          "lite": 66
+        },
+        "Hero": {
+          "frame": 105,
+          "full": 150,
+          "lite": 106
+        },
+        "Beat 1": {
+          "frame": 27,
+          "full": 167,
+          "lite": 145
+        },
+        "Beat 2": {
+          "frame": 51,
+          "full": 154,
+          "lite": 132
+        },
+        "Beat 3": {
+          "frame": 75,
+          "full": 141,
+          "lite": 119
+        },
+        "Beat 4": {
+          "frame": 99,
+          "full": 128,
+          "lite": 106
+        }
+      },
+      "failures": 0,
+      "examples": []
+    },
+    {
+      "index": 6,
+      "ok": true,
+      "file": "06-Chain-Storm.blend",
+      "blend_sha256": "9f9705a4c3c37736376ca59f7ace468d060c933b0d1cdb5150e2d58d285c5cd5",
+      "cache_sha256": "9526d5bb4b35d638c2221c2961096152e17416ec6ee195a97f1eb729d6e741dc",
+      "full_tracks": 485,
+      "lite_tracks": 298,
+      "packed_keys": 23507,
+      "first_key_interpolation_by_curve": {
+        "transform": {
+          "LINEAR": 4850
+        },
+        "visibility": {
+          "CONSTANT": 970
+        }
+      },
+      "frames": 121,
+      "active_frames": [
+        1,
+        121
+      ],
+      "visibility_samples": 58685,
+      "transform_samples": 25460,
+      "interpolated_samples": 1953,
+      "max_error": {
+        "location": 0.0006249809265135298,
+        "scale": 0.0006250143051147461,
+        "normalized_quaternion": 1.9382811406232214e-05
+      },
+      "markers": {
+        "Start": {
+          "frame": 1,
+          "full": 155,
+          "lite": 75
+        },
+        "Hero": {
+          "frame": 77,
+          "full": 240,
+          "lite": 146
+        }
+      },
+      "failures": 0,
+      "examples": []
+    },
+    {
+      "index": 7,
+      "ok": true,
+      "file": "07-Gravity-Sling.blend",
+      "blend_sha256": "4305b02853979a0bddafcfcb596c562013bb749d066b5d17e643ef98a20b27a0",
+      "cache_sha256": "5146eb5615d7f88901c04b13b8aafa730f878ccc8b923bdde7e9b90007f8e410",
+      "full_tracks": 432,
+      "lite_tracks": 250,
+      "packed_keys": 32591,
+      "first_key_interpolation_by_curve": {
+        "transform": {
+          "LINEAR": 4320
+        },
+        "visibility": {
+          "CONSTANT": 864
+        }
+      },
+      "frames": 121,
+      "active_frames": [
+        1,
+        121
+      ],
+      "visibility_samples": 52272,
+      "transform_samples": 33000,
+      "interpolated_samples": 409,
+      "max_error": {
+        "location": 0.0006249713897705789,
+        "scale": 0.0006248593330383523,
+        "normalized_quaternion": 1.9873357484823106e-05
+      },
+      "markers": {
+        "Start": {
+          "frame": 1,
+          "full": 194,
+          "lite": 124
+        },
+        "Hero": {
+          "frame": 74,
+          "full": 306,
+          "lite": 184
+        },
+        "Beat 1": {
+          "frame": 57,
+          "full": 296,
+          "lite": 178
+        },
+        "Beat 2": {
+          "frame": 97,
+          "full": 267,
+          "lite": 158
+        }
+      },
+      "failures": 0,
+      "examples": []
+    },
+    {
+      "index": 8,
+      "ok": true,
+      "file": "08-Portal-Shot.blend",
+      "blend_sha256": "408d8f20e5cffd21c9b095238501d0d72ec8884f877d04a1577ae18cf0780f90",
+      "cache_sha256": "733c8ca2a4afe1e19bfad07fbed65451f894740775c53e93711f5340cd6c2094",
+      "full_tracks": 635,
+      "lite_tracks": 425,
+      "packed_keys": 23539,
+      "first_key_interpolation_by_curve": {
+        "transform": {
+          "LINEAR": 6350
+        },
+        "visibility": {
+          "CONSTANT": 1270
+        }
+      },
+      "frames": 121,
+      "active_frames": [
+        1,
+        121
+      ],
+      "visibility_samples": 76835,
+      "transform_samples": 46225,
+      "interpolated_samples": 22686,
+      "max_error": {
+        "location": 0.0006250476837159624,
+        "scale": 0.0006250041723251387,
+        "normalized_quaternion": 1.9089547334538715e-05
+      },
+      "markers": {
+        "Start": {
+          "frame": 1,
+          "full": 311,
+          "lite": 235
+        },
+        "Hero": {
+          "frame": 66,
+          "full": 456,
+          "lite": 332
+        },
+        "Beat 1": {
+          "frame": 61,
+          "full": 459,
+          "lite": 335
+        },
+        "Beat 2": {
+          "frame": 79,
+          "full": 427,
+          "lite": 293
+        }
+      },
+      "failures": 0,
+      "examples": []
+    },
+    {
+      "index": 9,
+      "ok": true,
+      "file": "09-Spell-Thief.blend",
+      "blend_sha256": "447f3fc2bb40af987eac03739b04c186e0f268b082a350d248049bdd7a62849d",
+      "cache_sha256": "c00c1c30a1442bc9ad95d2fb1e52bf5cb9b21db681b37b8d9c27d99a5852b9af",
+      "full_tracks": 411,
+      "lite_tracks": 271,
+      "packed_keys": 13850,
+      "first_key_interpolation_by_curve": {
+        "transform": {
+          "LINEAR": 4110
+        },
+        "visibility": {
+          "CONSTANT": 822
+        }
+      },
+      "frames": 121,
+      "active_frames": [
+        1,
+        121
+      ],
+      "visibility_samples": 49731,
+      "transform_samples": 32672,
+      "interpolated_samples": 18822,
+      "max_error": {
+        "location": 0.0006249809265135298,
+        "scale": 0.0006249752640724165,
+        "normalized_quaternion": 1.822737076090375e-05
+      },
+      "markers": {
+        "Start": {
+          "frame": 1,
+          "full": 186,
+          "lite": 145
+        },
+        "Hero": {
+          "frame": 61,
+          "full": 301,
+          "lite": 211
+        },
+        "Beat 1": {
+          "frame": 31,
+          "full": 292,
+          "lite": 206
+        },
+        "Beat 2": {
+          "frame": 46,
+          "full": 306,
+          "lite": 213
+        },
+        "Beat 3": {
+          "frame": 61,
+          "full": 301,
+          "lite": 211
+        },
+        "Beat 4": {
+          "frame": 73,
+          "full": 274,
+          "lite": 202
+        },
+        "Beat 5": {
+          "frame": 87,
+          "full": 297,
+          "lite": 210
+        },
+        "Beat 6": {
+          "frame": 101,
+          "full": 283,
+          "lite": 203
+        }
+      },
+      "failures": 0,
+      "examples": []
+    },
+    {
+      "index": 10,
+      "ok": true,
+      "file": "10-Mirror-Maze.blend",
+      "blend_sha256": "05bcbc4672b1d6c7c96b360b9ec37f6f48feabd9a3bf481b5412ff20bf43880c",
+      "cache_sha256": "ba102192d81905ed24cfc0fc43cf53a385ba02d5ac7ae8282c20124c1dfcee4f",
+      "full_tracks": 391,
+      "lite_tracks": 225,
+      "packed_keys": 32681,
+      "first_key_interpolation_by_curve": {
+        "transform": {
+          "LINEAR": 3910
+        },
+        "visibility": {
+          "CONSTANT": 782
+        }
+      },
+      "frames": 121,
+      "active_frames": [
+        1,
+        121
+      ],
+      "visibility_samples": 47311,
+      "transform_samples": 35777,
+      "interpolated_samples": 3096,
+      "max_error": {
+        "location": 0.0006250095367432706,
+        "scale": 0.0006249688565731042,
+        "normalized_quaternion": 1.9620922178276157e-05
+      },
+      "markers": {
+        "Start": {
+          "frame": 1,
+          "full": 181,
+          "lite": 125
+        },
+        "Hero": {
+          "frame": 72,
+          "full": 324,
+          "lite": 191
+        }
+      },
+      "failures": 0,
+      "examples": []
+    },
+    {
+      "index": 11,
+      "ok": true,
+      "file": "11-Frozen-Second.blend",
+      "blend_sha256": "1fd27d6390d0256236038e13e7078fc90ba3351f86f0fb4d23fbef67e110ec75",
+      "cache_sha256": "fb1cee8b8bd52272c6bd60ae125cc1f2df771ded55f03da5e179168b80abb298",
+      "full_tracks": 516,
+      "lite_tracks": 358,
+      "packed_keys": 15011,
+      "first_key_interpolation_by_curve": {
+        "transform": {
+          "LINEAR": 5160
+        },
+        "visibility": {
+          "CONSTANT": 1032
+        }
+      },
+      "frames": 121,
+      "active_frames": [
+        1,
+        121
+      ],
+      "visibility_samples": 62436,
+      "transform_samples": 36400,
+      "interpolated_samples": 21389,
+      "max_error": {
+        "location": 0.0006249713897705789,
+        "scale": 0.0006250429153442649,
+        "normalized_quaternion": 1.9647732599104017e-05
+      },
+      "markers": {
+        "Start": {
+          "frame": 1,
+          "full": 238,
+          "lite": 190
+        },
+        "Hero": {
+          "frame": 57,
+          "full": 379,
+          "lite": 257
+        },
+        "Freeze": {
+          "frame": 35,
+          "full": 379,
+          "lite": 257
+        },
+        "Release": {
+          "frame": 79,
+          "full": 379,
+          "lite": 257
+        }
+      },
+      "failures": 0,
+      "examples": []
+    },
+    {
+      "index": 12,
+      "ok": true,
+      "file": "12-Origami-Dragon.blend",
+      "blend_sha256": "dfde81c5940acbe166f63fbdaabfd69606ec7e249bf3a00cf35abb5c37d639e5",
+      "cache_sha256": "6754c9b63453f3eb6a9aac61f9c02f4fabde280517e4226ead20c29156475cfa",
+      "full_tracks": 503,
+      "lite_tracks": 400,
+      "packed_keys": 57087,
+      "first_key_interpolation_by_curve": {
+        "transform": {
+          "LINEAR": 5030
+        },
+        "visibility": {
+          "CONSTANT": 1006
+        }
+      },
+      "frames": 121,
+      "active_frames": [
+        1,
+        121
+      ],
+      "visibility_samples": 60863,
+      "transform_samples": 60863,
+      "interpolated_samples": 3776,
+      "max_error": {
+        "location": 0.0006250858306886542,
+        "scale": 0.0006250143051147461,
+        "normalized_quaternion": 2.0890339095747112e-05
+      },
+      "markers": {
+        "Start": {
+          "frame": 1,
+          "full": 503,
+          "lite": 400
+        },
+        "Hero": {
+          "frame": 88,
+          "full": 503,
+          "lite": 400
+        }
+      },
+      "failures": 0,
+      "examples": []
+    },
+    {
+      "index": 13,
+      "ok": true,
+      "file": "13-Glassstorm.blend",
+      "blend_sha256": "e218da005f3874d8222333d801e1100c0f3fce767c009a190c67cdaa11496e58",
+      "cache_sha256": "96ea0dde3fd281940f2d1c2de40f64a374f67bca59c0f74e865d570c760b99a3",
+      "full_tracks": 941,
+      "lite_tracks": 508,
+      "packed_keys": 47810,
+      "first_key_interpolation_by_curve": {
+        "transform": {
+          "LINEAR": 9410
+        },
+        "visibility": {
+          "CONSTANT": 1882
+        }
+      },
+      "frames": 121,
+      "active_frames": [
+        1,
+        121
+      ],
+      "visibility_samples": 113861,
+      "transform_samples": 51249,
+      "interpolated_samples": 3439,
+      "max_error": {
+        "location": 0.0006250047683715731,
+        "scale": 0.0006250047683715731,
+        "normalized_quaternion": 2.091444205287729e-05
+      },
+      "markers": {
+        "Start": {
+          "frame": 1,
+          "full": 414,
+          "lite": 246
+        },
+        "Hero": {
+          "frame": 60,
+          "full": 532,
+          "lite": 308
+        }
+      },
+      "failures": 0,
+      "examples": []
+    },
+    {
+      "index": 14,
+      "ok": true,
+      "file": "14-Arena-Rewind.blend",
+      "blend_sha256": "481f84bf5b5c469f850ac159619dd0abba0a26bfd2207184a791bc1bea77374f",
+      "cache_sha256": "82c807c9798d5c35f3df6064e45a80d2f57c175232bfa054e3f63c7372a2d076",
+      "full_tracks": 529,
+      "lite_tracks": 332,
+      "packed_keys": 35324,
+      "first_key_interpolation_by_curve": {
+        "transform": {
+          "LINEAR": 5290
+        },
+        "visibility": {
+          "CONSTANT": 1058
+        }
+      },
+      "frames": 121,
+      "active_frames": [
+        1,
+        121
+      ],
+      "visibility_samples": 64009,
+      "transform_samples": 58279,
+      "interpolated_samples": 22955,
+      "max_error": {
+        "location": 0.0006251525878901987,
+        "scale": 0.0006249451637267978,
+        "normalized_quaternion": 1.9547322404056544e-05
+      },
+      "markers": {
+        "Start": {
+          "frame": 1,
+          "full": 270,
+          "lite": 180
+        },
+        "Hero": {
+          "frame": 58,
+          "full": 527,
+          "lite": 332
+        }
+      },
+      "failures": 0,
+      "examples": []
+    },
+    {
+      "index": 15,
+      "ok": true,
+      "file": "15-Heavenfall.blend",
+      "blend_sha256": "b66e3a7f85a38e8548e92f98a3d42f186a76fb7945dce7250f769634c480c317",
+      "cache_sha256": "2fefafbfb395954478c26b164c86d1e1dc2d85f634e17490ad4fbfafa44a5f1f",
+      "full_tracks": 1070,
+      "lite_tracks": 670,
+      "packed_keys": 47743,
+      "first_key_interpolation_by_curve": {
+        "transform": {
+          "LINEAR": 10700
+        },
+        "visibility": {
+          "CONSTANT": 2140
+        }
+      },
+      "frames": 121,
+      "active_frames": [
+        1,
+        121
+      ],
+      "visibility_samples": 129470,
+      "transform_samples": 68720,
+      "interpolated_samples": 20977,
+      "max_error": {
+        "location": 0.0006251144409183951,
+        "scale": 0.000625000372529029,
+        "normalized_quaternion": 1.7761089403017793e-05
+      },
+      "markers": {
+        "Start": {
+          "frame": 1,
+          "full": 250,
+          "lite": 250
+        },
+        "Hero": {
+          "frame": 71,
+          "full": 743,
+          "lite": 503
+        },
+        "Beat 1": {
+          "frame": 11,
+          "full": 350,
+          "lite": 310
+        },
+        "Beat 2": {
+          "frame": 24,
+          "full": 750,
+          "lite": 550
+        },
+        "Beat 3": {
+          "frame": 45,
+          "full": 756,
+          "lite": 556
+        }
+      },
+      "failures": 0,
+      "examples": []
+    }
+  ],
+  "ok": true,
+  "totals": {
+    "frames": 1815,
+    "full_tracks": 7723,
+    "lite_tracks": 5020,
+    "packed_keys": 387812,
+    "visibility_samples": 934483,
+    "transform_samples": 570308,
+    "interpolated_samples": 182496
+  }
+}

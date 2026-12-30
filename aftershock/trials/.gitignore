@@ -1,0 +1,8 @@
+__pycache__/
+*.blend[0-9]*
+build/aftershock15/peaks/
+build/aftershock15/frames/
+build/aftershock15/tests/
+build/aftershock15/reel/
+build/aftershock15/cuts/
+outputs/Aftershock15/renders/
