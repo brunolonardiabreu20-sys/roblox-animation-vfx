@@ -18,10 +18,18 @@ for i,kind in enumerate(st.KINDS):
     geo.append([kind,verts,tris])
 path=root/'cache'/'geometry.json'
 data=json.dumps(geo,separators=(',',':'))
-if 'check' in st.args:
-    if data!=path.read_text(encoding='utf8'):
-        raise ValueError('Stored geometry differs from Blender prototypes')
+
+def ordered(shapes):
+    # Blender can emit the same sphere faces in different orders. Keep the
+    # vertex sequence, triangle winding and any repeated faces significant.
+    return [(name, vertices, sorted(faces)) for name, vertices, faces in shapes]
+
+matches = path.exists() and ordered(json.loads(data)) == ordered(json.loads(path.read_text(encoding='utf8')))
+if matches:
+    # Preserve the order already embedded in the Studio place on a no-op export.
     print('Matched',len(geo),'mesh templates')
+elif 'check' in st.args:
+    raise ValueError('Stored geometry differs from Blender prototypes')
 else:
     path.parent.mkdir(exist_ok=True)
     path.write_text(data,encoding='utf8')
