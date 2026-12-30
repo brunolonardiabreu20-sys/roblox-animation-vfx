@@ -1,0 +1,312 @@
+{
+  "01": {
+    "assemblyMeshes": 41,
+    "frame": 22,
+    "tris": 7196,
+    "errors": [],
+    "warnings": [],
+    "tests": {}
+  },
+  "02": {
+    "assemblyMeshes": 124,
+    "frame": 52,
+    "tris": 15848,
+    "errors": [],
+    "warnings": [
+      "Eye • amber iris: unapplied scale [1.0, 1.0, 0.026]",
+      "Eye • amber iris.001: unapplied scale [1.0, 1.0, 0.026]",
+      "Eye • glint: unapplied scale [1.0, 1.0, 0.026]",
+      "Eye • glint.001: unapplied scale [1.0, 1.0, 0.026]",
+      "Eye • pupil: unapplied scale [1.0, 1.0, 0.295]",
+      "Eye • pupil.001: unapplied scale [1.0, 1.0, 0.295]",
+      "Eye • specular: unapplied scale [1.0, 1.0, 0.026]",
+      "Eye • specular.001: unapplied scale [1.0, 1.0, 0.026]"
+    ],
+    "tests": {},
+    "contacts": {
+      "shot": 2,
+      "frames": 90,
+      "sole_z_min_value_frame": [
+        -0.0,
+        1
+      ],
+      "foot_lock_from": 52,
+      "max_locked_foot_drift": 0.0,
+      "min_roof_edge_clearance_frame": [
+        0.001872,
+        52
+      ],
+      "skid_distance_x": 2.215,
+      "max_ribbon_tail_excursion_after_lock": [
+        1.98599,
+        3.28756
+      ]
+    }
+  },
+  "03": {
+    "assemblyMeshes": 12,
+    "frame": 1,
+    "tris": 2292,
+    "errors": [],
+    "warnings": [
+      "asset lowest point z=3.121 (not resting on ground plane z=0)"
+    ],
+    "tests": {
+      "Catch separation": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "04": {
+    "assemblyMeshes": 53,
+    "frame": 70,
+    "tris": 8540,
+    "errors": [],
+    "warnings": [
+      "asset lowest point z=0.6723 (not resting on ground plane z=0)"
+    ],
+    "tests": {
+      "Largest seam difference": 0.0
+    }
+  },
+  "05": {
+    "assemblyMeshes": 124,
+    "frame": 15,
+    "tris": 15848,
+    "errors": [],
+    "warnings": [
+      "asset lowest point z=2.4872 (not resting on ground plane z=0)"
+    ],
+    "tests": {
+      "Bed at compression": [
+        0.97,
+        0.751,
+        0.435
+      ],
+      "Flight frames": [
+        14,
+        21,
+        29
+      ]
+    }
+  },
+  "06": {
+    "assemblyMeshes": 47,
+    "frame": 1,
+    "tris": 6548,
+    "errors": [],
+    "warnings": [
+      "asset lowest point z=-0.6397 (not resting on ground plane z=0)"
+    ],
+    "tests": {
+      "Handle movement on tugs": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "07": {
+    "assemblyMeshes": 124,
+    "frame": 1,
+    "tris": 15848,
+    "errors": [],
+    "warnings": [],
+    "tests": {},
+    "contacts": {
+      "shot": 7,
+      "frames": 120,
+      "sole_z_min_value_frame": [
+        -0.0,
+        1
+      ],
+      "foot_lock_from": 88,
+      "max_locked_foot_drift": 0.0,
+      "touch_ranges_r_l": [
+        [
+          [
+            26,
+            31
+          ],
+          [
+            46,
+            50
+          ]
+        ],
+        [
+          [
+            36,
+            41
+          ]
+        ]
+      ],
+      "min_wall_gap_frame": [
+        -2e-07,
+        26
+      ],
+      "step_lock_drift": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "08": {
+    "assemblyMeshes": 85,
+    "frame": 1,
+    "tris": 9476,
+    "errors": [],
+    "warnings": [
+      "Sentinel: unapplied scale [1.96, 1.169, 1.0]",
+      "Sentinel • grounded: unapplied scale [0.72, 0.587, 1.0]",
+      "Sentinel • grounded.001: unapplied scale [0.72, 0.587, 1.0]"
+    ],
+    "tests": {}
+  },
+  "09": {
+    "assemblyMeshes": 36,
+    "frame": 105,
+    "tris": 4896,
+    "errors": [],
+    "warnings": [
+      "asset lowest point z=1.9434 (not resting on ground plane z=0)"
+    ],
+    "tests": {}
+  },
+  "10": {
+    "assemblyMeshes": 31,
+    "frame": 1,
+    "tris": 4448,
+    "errors": [],
+    "warnings": [],
+    "tests": {},
+    "contacts": {
+      "shot": 10,
+      "frames": 132,
+      "sole_z_min_value_frame": [
+        -0.0,
+        1
+      ],
+      "foot_lock_from": 108,
+      "max_locked_foot_drift": 0.0,
+      "least_pet_image_margin_frame": [
+        0.0728979,
+        106
+      ],
+      "fewest_pet_rays_of_11_frame": [
+        3,
+        64
+      ],
+      "frames_no_pet_ray": [],
+      "min_pet_to_hip_horizontal_distance_frame": [
+        2.5905028,
+        132
+      ],
+      "pet_hero_surface_intersection_frames": [],
+      "pet_gate_intersections": {},
+      "hero_gate_intersections": {}
+    }
+  },
+  "11": {
+    "assemblyMeshes": 171,
+    "frame": 1,
+    "tris": 22396,
+    "errors": [],
+    "warnings": [],
+    "tests": {
+      "Catch at 103": [
+        0.0,
+        3.1053695183020626
+      ]
+    }
+  },
+  "12": {
+    "assemblyMeshes": 119,
+    "frame": 90,
+    "tris": 15796,
+    "errors": [],
+    "warnings": [],
+    "tests": {
+      "Relative drift of paws, boots, knees": [
+        4.76837158203125e-07,
+        2.384185791015625e-07,
+        4.76837158203125e-07,
+        2.384185791015625e-07,
+        8.940696716308594e-07,
+        6.848052318737541e-07
+      ]
+    }
+  },
+  "13": {
+    "assemblyMeshes": 133,
+    "frame": 1,
+    "tris": 14660,
+    "errors": [],
+    "warnings": [
+      "Sentinel: unapplied scale [2.862, 1.707, 1.0]",
+      "Sentinel • grounded: unapplied scale [1.051, 0.857, 1.0]",
+      "Sentinel • grounded.001: unapplied scale [1.051, 0.857, 1.0]"
+    ],
+    "tests": {}
+  },
+  "14": {
+    "assemblyMeshes": 124,
+    "frame": 1,
+    "tris": 15848,
+    "errors": [],
+    "warnings": [],
+    "tests": {},
+    "contacts": {
+      "shot": 14,
+      "frames": 192,
+      "sole_z_min_value_frame": [
+        -0.0,
+        1
+      ],
+      "foot_lock_from": 148,
+      "max_locked_foot_drift": 0.0,
+      "least_pet_image_margin_frame": [
+        0.0513523,
+        13
+      ],
+      "fewest_pet_rays_of_11_frame": [
+        10,
+        84
+      ],
+      "frames_no_pet_ray": [],
+      "min_pet_to_hip_horizontal_distance_frame": [
+        1.371221,
+        141
+      ],
+      "pet_hero_surface_intersection_frames": [
+        [
+          83,
+          192
+        ]
+      ],
+      "pet_gate_intersections": {},
+      "hero_gate_intersections": {},
+      "hero_beam_intersections": {},
+      "pet_hand_intersections": [
+        [
+          83,
+          192
+        ]
+      ]
+    }
+  },
+  "15": {
+    "assemblyMeshes": 86,
+    "frame": 180,
+    "tris": 10036,
+    "errors": [],
+    "warnings": [
+      "asset lowest point z=0.7183 (not resting on ground plane z=0)"
+    ],
+    "tests": {}
+  }
+}

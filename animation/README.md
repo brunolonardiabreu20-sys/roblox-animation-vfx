@@ -1,5 +1,7 @@
 # Sable · a three-strike sword study
 
+For pets, egg hatching, movement and boss attacks, open [Koa’s 16 animation studies](koa/README.md).
+
 ![Sable performing the complete attack in Studio](media/combo.gif)
 
 **[Open the Roblox place](Sable.rbxlx)** · **[Edit the motion in Blender](Sable.blend)** · **[Read the animation lessons](LESSONS.md)** · **[Inspect the key poses](src/Choreography.luau)**

@@ -1,0 +1,737 @@
+[
+  {
+    "number": 1,
+    "name": "Biscuit • Look before you leap",
+    "frames": 96,
+    "objects": 486,
+    "markers": [
+      [
+        10,
+        "Ears"
+      ],
+      [
+        17,
+        "Look"
+      ],
+      [
+        33,
+        "Load"
+      ],
+      [
+        38,
+        "Pounce"
+      ],
+      [
+        55,
+        "Catch"
+      ],
+      [
+        68,
+        "Munch"
+      ]
+    ],
+    "title": "A treat in sight",
+    "note": "Biscuit hears the carrot first. Watch the ears rise before the head turns and the hind legs load.",
+    "key": "01",
+    "kind": "Quick test",
+    "start": 0.0
+  },
+  {
+    "number": 2,
+    "name": "Rooftop brake",
+    "frames": 90,
+    "objects": 768,
+    "markers": [
+      [
+        1,
+        "Sprint"
+      ],
+      [
+        36,
+        "Brake"
+      ],
+      [
+        52,
+        "Lock"
+      ],
+      [
+        61,
+        "Teeter"
+      ],
+      [
+        80,
+        "Look down"
+      ]
+    ],
+    "title": "Rooftop skid",
+    "note": "The boots stop at the ledge. The tail and scarf carry the last bit of speed.",
+    "key": "02",
+    "kind": "Quick test",
+    "start": 4.0
+  },
+  {
+    "number": 3,
+    "name": "Koa • Hot egg",
+    "frames": 96,
+    "objects": 584,
+    "markers": [
+      [
+        1,
+        "Catch • right"
+      ],
+      [
+        8,
+        "Flick"
+      ],
+      [
+        16,
+        "Apex"
+      ],
+      [
+        25,
+        "Catch • left"
+      ],
+      [
+        32,
+        "Flick"
+      ],
+      [
+        40,
+        "Apex"
+      ],
+      [
+        49,
+        "Catch • right"
+      ],
+      [
+        56,
+        "Flick"
+      ],
+      [
+        64,
+        "Apex"
+      ],
+      [
+        73,
+        "Catch • left"
+      ],
+      [
+        80,
+        "Flick"
+      ],
+      [
+        88,
+        "Apex"
+      ]
+    ],
+    "title": "Hot egg juggling",
+    "note": "The egg spins once on each toss. Step through a catch and watch the wrist dip under its weight.",
+    "key": "03",
+    "kind": "Quick test",
+    "start": 7.75
+  },
+  {
+    "number": 4,
+    "name": "Pepper • Five more minutes",
+    "frames": 96,
+    "objects": 537,
+    "markers": [
+      [
+        1,
+        "Inhale"
+      ],
+      [
+        16,
+        "Nod"
+      ],
+      [
+        39,
+        "Slump"
+      ],
+      [
+        59,
+        "Pop"
+      ],
+      [
+        63,
+        "Wide awake"
+      ],
+      [
+        92,
+        "Exhale"
+      ]
+    ],
+    "title": "Sleepy hatchling",
+    "note": "Pepper nods off twice. A burst bubble interrupts the third nod. Compare the last frame with the first.",
+    "key": "04",
+    "kind": "Quick test",
+    "start": 11.75
+  },
+  {
+    "number": 5,
+    "name": "Koa • Spring to the sky",
+    "frames": 96,
+    "objects": 686,
+    "markers": [
+      [
+        9,
+        "Launch"
+      ],
+      [
+        16,
+        "Apex"
+      ],
+      [
+        23,
+        "Plant"
+      ],
+      [
+        30,
+        "Launch"
+      ],
+      [
+        40,
+        "Apex"
+      ],
+      [
+        51,
+        "Plant"
+      ],
+      [
+        59,
+        "Launch"
+      ],
+      [
+        73,
+        "Apex"
+      ],
+      [
+        88,
+        "Plant"
+      ]
+    ],
+    "title": "Three bounces",
+    "note": "Watch the bed stretch on each landing. The three flights span 14, 21 and 29 frame intervals.",
+    "key": "05",
+    "kind": "Quick test",
+    "start": 15.75
+  },
+  {
+    "number": 6,
+    "name": "Sunbreaker • third time lucky",
+    "frames": 138,
+    "objects": 713,
+    "markers": [
+      [
+        1,
+        "PINNED"
+      ],
+      [
+        18,
+        "TUG I"
+      ],
+      [
+        39,
+        "TUG II"
+      ],
+      [
+        62,
+        "BRACE"
+      ],
+      [
+        69,
+        "BREAK FREE"
+      ],
+      [
+        81,
+        "TUCK"
+      ],
+      [
+        93,
+        "SIT"
+      ],
+      [
+        102,
+        "BONK"
+      ],
+      [
+        123,
+        "DAZED"
+      ]
+    ],
+    "title": "Stuck hammer",
+    "note": "Two pulls fail. The third breaks the hammer free and sends Koa rolling backward.",
+    "key": "06",
+    "kind": "Gameplay",
+    "start": 19.75
+  },
+  {
+    "number": 7,
+    "name": "Three steps to sky",
+    "frames": 120,
+    "objects": 715,
+    "markers": [
+      [
+        1,
+        "Approach"
+      ],
+      [
+        18,
+        "Drive"
+      ],
+      [
+        26,
+        "Step 1"
+      ],
+      [
+        36,
+        "Step 2"
+      ],
+      [
+        46,
+        "Step 3"
+      ],
+      [
+        52,
+        "Release"
+      ],
+      [
+        67,
+        "Invert"
+      ],
+      [
+        78,
+        "Turn"
+      ],
+      [
+        88,
+        "Stick"
+      ]
+    ],
+    "title": "Wall run to backflip",
+    "note": "Three marked steps lead into the flip. Pause to check where the sole meets each light.",
+    "key": "07",
+    "kind": "Gameplay",
+    "start": 25.5
+  },
+  {
+    "number": 8,
+    "name": "Perfect parry • moon against sun",
+    "frames": 132,
+    "objects": 827,
+    "markers": [
+      [
+        1,
+        "GUARD"
+      ],
+      [
+        26,
+        "WIND UP"
+      ],
+      [
+        40,
+        "STEP THROUGH"
+      ],
+      [
+        46,
+        "PARRY"
+      ],
+      [
+        51,
+        "DEFLECT"
+      ],
+      [
+        62,
+        "GATHER"
+      ],
+      [
+        76,
+        "COUNTER"
+      ],
+      [
+        85,
+        "RECOIL"
+      ],
+      [
+        107,
+        "RESET"
+      ]
+    ],
+    "title": "Perfect parry",
+    "note": "The two blades meet on frame 46. Watch the recoil before Koa steps into the counter.",
+    "key": "08",
+    "kind": "Gameplay",
+    "start": 30.5
+  },
+  {
+    "number": 9,
+    "name": "Pip • The long pause",
+    "frames": 120,
+    "objects": 547,
+    "markers": [
+      [
+        12,
+        "Knock"
+      ],
+      [
+        26,
+        "Crack"
+      ],
+      [
+        40,
+        "Hold"
+      ],
+      [
+        68,
+        "Feet first"
+      ],
+      [
+        72,
+        "Kick"
+      ],
+      [
+        87,
+        "Land"
+      ],
+      [
+        104,
+        "Cheep"
+      ]
+    ],
+    "title": "The fake-out hatch",
+    "note": "Wait for the long pause after the crack. Pip kicks up through the lid and lands on the rim.",
+    "key": "09",
+    "kind": "Gameplay",
+    "start": 36.0
+  },
+  {
+    "number": 10,
+    "name": "Chime takes the shortcut",
+    "frames": 132,
+    "objects": 754,
+    "markers": [
+      [
+        1,
+        "Partners"
+      ],
+      [
+        19,
+        "Sleeps in"
+      ],
+      [
+        34,
+        "Spots shortcut"
+      ],
+      [
+        56,
+        "Duck"
+      ],
+      [
+        68,
+        "Through"
+      ],
+      [
+        78,
+        "Long bound"
+      ],
+      [
+        105,
+        "Brake"
+      ],
+      [
+        120,
+        "Back together"
+      ]
+    ],
+    "title": "The shortcut",
+    "note": "Chime falls behind, ducks through the gate and catches Koa without crossing the running line.",
+    "key": "10",
+    "kind": "Gameplay",
+    "start": 41.0
+  },
+  {
+    "number": 11,
+    "name": "Aether • blind catch",
+    "frames": 174,
+    "objects": 786,
+    "markers": [
+      [
+        1,
+        "GATHER"
+      ],
+      [
+        23,
+        "WEIGHT BACK"
+      ],
+      [
+        36,
+        "AIRBORNE"
+      ],
+      [
+        42,
+        "LET GO"
+      ],
+      [
+        59,
+        "APEX"
+      ],
+      [
+        74,
+        "RECALL"
+      ],
+      [
+        84,
+        "LOW DUCK"
+      ],
+      [
+        92,
+        "CLEAR"
+      ],
+      [
+        103,
+        "BLIND CATCH"
+      ],
+      [
+        109,
+        "DRAG"
+      ],
+      [
+        127,
+        "RECOVER"
+      ],
+      [
+        153,
+        "SHOULDER"
+      ]
+    ],
+    "title": "Hammer recall",
+    "note": "Follow the hammer past the duck. Koa catches it behind his back on frame 103.",
+    "key": "11",
+    "kind": "Boss level",
+    "start": 46.5
+  },
+  {
+    "number": 12,
+    "name": "Koa and Nimbus • First flight",
+    "frames": 192,
+    "objects": 710,
+    "markers": [
+      [
+        1,
+        "Approach"
+      ],
+      [
+        29,
+        "Grip"
+      ],
+      [
+        44,
+        "Stirrup"
+      ],
+      [
+        63,
+        "Swing over"
+      ],
+      [
+        75,
+        "Lock in"
+      ],
+      [
+        91,
+        "Spread"
+      ],
+      [
+        102,
+        "Crouch"
+      ],
+      [
+        114,
+        "Launch"
+      ],
+      [
+        143,
+        "Bank"
+      ],
+      [
+        179,
+        "Glide"
+      ]
+    ],
+    "title": "Dragon takeoff",
+    "note": "Watch the far leg cross the saddle. Both hands settle on the bars before Nimbus spreads his wings.",
+    "key": "12",
+    "kind": "Boss level",
+    "start": 53.75
+  },
+  {
+    "number": 13,
+    "name": "Keeper • four-fist rhythm",
+    "frames": 198,
+    "objects": 761,
+    "markers": [
+      [
+        1,
+        "READ THE SEALS"
+      ],
+      [
+        14,
+        "VIOLET TELL"
+      ],
+      [
+        30,
+        "LEFT JAB"
+      ],
+      [
+        41,
+        "ICE TELL"
+      ],
+      [
+        49,
+        "CROSS"
+      ],
+      [
+        67,
+        "RED TELL"
+      ],
+      [
+        84,
+        "UPPERCUT"
+      ],
+      [
+        112,
+        "SOLAR TELL"
+      ],
+      [
+        139,
+        "LIFT"
+      ],
+      [
+        151,
+        "HAMMERFALL"
+      ],
+      [
+        169,
+        "RECOVERY"
+      ]
+    ],
+    "title": "Four-arm combo",
+    "note": "Predict the next fist from its raised shoulder and colored seal. The fourth attack has the longest windup.",
+    "key": "13",
+    "kind": "Boss level",
+    "start": 61.75
+  },
+  {
+    "number": 14,
+    "name": "Last plank rescue",
+    "frames": 192,
+    "objects": 837,
+    "markers": [
+      [
+        1,
+        "Bridge"
+      ],
+      [
+        20,
+        "Falling beam"
+      ],
+      [
+        32,
+        "Slide"
+      ],
+      [
+        56,
+        "Clear"
+      ],
+      [
+        72,
+        "Reach"
+      ],
+      [
+        81,
+        "Leap"
+      ],
+      [
+        95,
+        "Catch"
+      ],
+      [
+        112,
+        "Dive"
+      ],
+      [
+        131,
+        "Roll"
+      ],
+      [
+        148,
+        "Safe"
+      ],
+      [
+        172,
+        "Thanks"
+      ]
+    ],
+    "title": "Bridge rescue",
+    "note": "Koa ducks under a beam, scoops up Chime and rolls across the gap. Follow the ears during the roll.",
+    "key": "14",
+    "kind": "Boss level",
+    "start": 70.0
+  },
+  {
+    "number": 15,
+    "name": "Sol • Dawn guardian",
+    "frames": 192,
+    "objects": 905,
+    "markers": [
+      [
+        10,
+        "Crack"
+      ],
+      [
+        22,
+        "Emerge"
+      ],
+      [
+        48,
+        "Gather"
+      ],
+      [
+        60,
+        "Grow"
+      ],
+      [
+        88,
+        "Protect"
+      ],
+      [
+        108,
+        "Block I"
+      ],
+      [
+        121,
+        "Block II"
+      ],
+      [
+        134,
+        "Block III"
+      ],
+      [
+        146,
+        "Load"
+      ],
+      [
+        155,
+        "Shockwave"
+      ],
+      [
+        181,
+        "Guardian"
+      ]
+    ],
+    "title": "Dawn guardian",
+    "note": "Sol grows from a hatchling into a guardian. Look for the protective wing sweep before the shield flare.",
+    "key": "15",
+    "kind": "Boss level",
+    "start": 78.0
+  }
+]

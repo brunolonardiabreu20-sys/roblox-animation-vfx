@@ -1,0 +1,17 @@
+PASS 2208 frames
+01 96 frames, 684 parts, 59 animated
+02 90 frames, 734 parts, 157 animated
+03 96 frames, 814 parts, 179 animated
+04 96 frames, 762 parts, 102 animated
+05 96 frames, 1021 parts, 162 animated
+06 138 frames, 946 parts, 300 animated
+07 120 frames, 681 parts, 179 animated
+08 132 frames, 1061 parts, 436 animated
+09 120 frames, 885 parts, 260 animated
+10 132 frames, 713 parts, 181 animated
+11 174 frames, 1147 parts, 522 animated
+12 192 frames, 895 parts, 270 animated
+13 198 frames, 1243 parts, 616 animated
+14 192 frames, 770 parts, 492 animated
+15 192 frames, 1374 parts, 749 animated
+16 144 frames, 1142 parts, 517 animated

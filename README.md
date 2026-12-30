@@ -6,6 +6,7 @@ For a spell that follows your player or fires at an impact point, start with **A
 
 | Start here | Open in Studio | Learn the workflow |
 | --- | --- | --- |
+| **Koa** · 15 animation challenges plus Cinderfall | [Koa Lab](animation/koa/Koa-Lab.rbxlx) | [Use a hatch in your game](animation/koa/studio/README.md) · [Blender scenes and field guide](animation/koa/README.md) |
 | **Aftershock Trials** · 15 motion studies | [Trials place](aftershock/trials/outputs/Aftershock15/Aftershock-Trials.rbxlx) | [Shot guide and rebuild steps](aftershock/trials/README.md) · [Editable Blender timeline](aftershock/trials/outputs/Aftershock15/Aftershock-15.blend) |
 | **Aftershock Atlas** · 15 spell families and 1,200 presets | [Atlas place](aftershock/Aftershock.rbxlx) | [Preset mixer and code](aftershock/ATLAS.md) · [Studio reel](aftershock/media/Aftershock-Atlas.mp4) |
 | **Aftershock Originals** · four VFX challenges | [Atlas place → Effects → Originals](aftershock/Aftershock.rbxlx) | [100 VFX video studies and gallery](aftershock/README.md) · [Studio reel](aftershock/media/demo.mp4) |
